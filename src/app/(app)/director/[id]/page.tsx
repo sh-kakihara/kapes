@@ -36,9 +36,10 @@ export default async function DirectorEvalPage({ params, searchParams }: { param
 
   const STATUS_ORDER = ["DRAFT","SUBMITTED_TO_LEADER","SUBMITTED_TO_MANAGER","SUBMITTED_TO_DIRECTOR","SUBMITTED_TO_EXECUTIVE","SUBMITTED_TO_PRESIDENT","COMPLETED"];
   const statusIdx = STATUS_ORDER.indexOf(evaluation.status ?? "");
-  const selfVisible    = statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_LEADER");
-  const leaderVisible  = statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_MANAGER");
-  const managerVisible = statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_DIRECTOR");
+  // 管理者閲覧（readOnly）はステータスに関係なく全スコアを表示
+  const selfVisible    = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_LEADER");
+  const leaderVisible  = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_MANAGER");
+  const managerVisible = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_DIRECTOR");
 
   const build = (evaluator: string) => EVALUATION_ITEMS.map((item) => {
     const visible = evaluator === "self" ? selfVisible
