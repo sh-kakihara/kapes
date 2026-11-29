@@ -36,14 +36,17 @@ export default async function DirectorEvalPage({ params, searchParams }: { param
 
   const STATUS_ORDER = ["DRAFT","SUBMITTED_TO_LEADER","SUBMITTED_TO_MANAGER","SUBMITTED_TO_DIRECTOR","SUBMITTED_TO_EXECUTIVE","SUBMITTED_TO_PRESIDENT","COMPLETED"];
   const statusIdx = STATUS_ORDER.indexOf(evaluation.status ?? "");
-  // 管理者閲覧（readOnly）はステータスに関係なく全スコアを表示
-  const selfVisible    = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_LEADER");
-  const leaderVisible  = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_MANAGER");
-  const managerVisible = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_DIRECTOR");
+  // 管理者閲覧（readOnly）は自己・リーダー・課長評価をステータス関係なく表示。
+  // 部長評価は仮入力中のため、提出後（SUBMITTED_TO_PRESIDENT以降）になるまで管理者にも非表示。
+  const selfVisible     = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_LEADER");
+  const leaderVisible   = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_MANAGER");
+  const managerVisible  = readOnly || statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_DIRECTOR");
+  const directorVisible = statusIdx >= STATUS_ORDER.indexOf("SUBMITTED_TO_PRESIDENT");
 
   const build = (evaluator: string) => EVALUATION_ITEMS.map((item) => {
-    const visible = evaluator === "self" ? selfVisible
-                  : evaluator === "leader" ? leaderVisible
+    const visible = evaluator === "self"     ? selfVisible
+                  : evaluator === "leader"   ? leaderVisible
+                  : evaluator === "director" ? directorVisible
                   : managerVisible;
     const s = visible ? evaluation.scores.find((x) => x.item_code === item.code && x.evaluator === evaluator) : undefined;
     return { item_code: item.code, score: s?.score ?? null, comment: s?.comment ?? "" };
