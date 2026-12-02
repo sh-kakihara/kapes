@@ -558,12 +558,16 @@ export default function EmployeeLedgerTable({
     };
   }, []);
 
-  const [sorting, setSorting] = useState<SortingState>(() =>
-    ssGet(SS_SORTING_KEY, [{ id: "employee_number", desc: false }])
-  );
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(() =>
-    ssGet(SS_FILTERS_KEY, [])
-  );
+  const [sorting, setSorting] = useState<SortingState>([{ id: "employee_number", desc: false }]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
+  // マウント後に sessionStorage から復元（SSRとのhydration不一致を避けるためuseEffect内で実行）
+  useEffect(() => {
+    const savedSorting = ssGet<SortingState | null>(SS_SORTING_KEY, null);
+    const savedFilters = ssGet<ColumnFiltersState | null>(SS_FILTERS_KEY, null);
+    if (savedSorting) setSorting(savedSorting);
+    if (savedFilters) setColumnFilters(savedFilters);
+  }, []);
 
   // ソート・フィルタ変更時に sessionStorage へ保存
   function handleSortingChange(updater: React.SetStateAction<SortingState>) {
