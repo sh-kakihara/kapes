@@ -37,7 +37,9 @@ export default function DirectorEvalForm({
   const withinDeadline = isWithinDeadline(deadline);
 
   const canEdit = evaluation.status === "SUBMITTED_TO_DIRECTOR" || withinDeadline;
-  const canSubmit = evaluation.status === "SUBMITTED_TO_DIRECTOR";
+  // 修正期限内かつ提出済み（SUBMITTED_TO_PRESIDENT）の場合も再提出可能
+  const canSubmit = evaluation.status === "SUBMITTED_TO_DIRECTOR" ||
+    (withinDeadline && evaluation.status === "SUBMITTED_TO_PRESIDENT");
 
   // 部長スコアが null の項目は課長評価で補完する（保存済みでも未入力項目は自動プリセット）
   const [scores, setScores] = useState<ScoreEntry[]>(() =>
@@ -95,7 +97,7 @@ export default function DirectorEvalForm({
             修正期限: {new Date(deadline).toLocaleDateString("ja-JP")} まで修正可
           </span>
         )}
-        {canEdit && !canSubmit && !readOnly && (
+        {canEdit && !canSubmit && !readOnly && evaluation.status !== "SUBMITTED_TO_PRESIDENT" && (
           <span className="text-xs text-red-500 bg-red-50 border border-red-200 px-2 py-1 rounded">
             課長評価がまだ届いていないため提出できません
           </span>
@@ -219,7 +221,7 @@ export default function DirectorEvalForm({
             title={!canSubmit ? "課長評価がまだ届いていないため提出できません" : undefined}
             className="px-6 py-2 bg-purple-600 text-white rounded font-medium text-sm hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {submitting ? "提出中..." : "社長に提出"}
+            {submitting ? "提出中..." : evaluation.status === "SUBMITTED_TO_PRESIDENT" ? "修正して再提出" : "社長に提出"}
           </button>
           {!canSubmit && (
             <span className="text-xs text-gray-400">※ 課長評価が届いていません</span>
