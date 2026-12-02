@@ -459,6 +459,15 @@ const TOTAL_COL_KEYS = new Set([
 ]);
 
 const LS_REF_DATE_KEY = "ledger_ref_date";
+const SS_SORTING_KEY = "ledger_sorting";
+const SS_FILTERS_KEY = "ledger_filters";
+
+function ssGet<T>(key: string, fallback: T): T {
+  try { const v = sessionStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
+}
+function ssSet(key: string, value: unknown) {
+  try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+}
 
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
@@ -549,8 +558,28 @@ export default function EmployeeLedgerTable({
     };
   }, []);
 
-  const [sorting, setSorting] = useState<SortingState>([{ id: "employee_number", desc: false }]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [sorting, setSorting] = useState<SortingState>(() =>
+    ssGet(SS_SORTING_KEY, [{ id: "employee_number", desc: false }])
+  );
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(() =>
+    ssGet(SS_FILTERS_KEY, [])
+  );
+
+  // ソート・フィルタ変更時に sessionStorage へ保存
+  function handleSortingChange(updater: React.SetStateAction<SortingState>) {
+    setSorting((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      ssSet(SS_SORTING_KEY, next);
+      return next;
+    });
+  }
+  function handleColumnFiltersChange(updater: React.SetStateAction<ColumnFiltersState>) {
+    setColumnFilters((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      ssSet(SS_FILTERS_KEY, next);
+      return next;
+    });
+  }
 
   const columns = useMemo(() => makeColumns(refDate), [refDate]);
 
@@ -566,8 +595,8 @@ export default function EmployeeLedgerTable({
     columns,
     filterFns: { multiSelectFilter },
     state: { sorting, columnFilters },
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    onSortingChange: handleSortingChange,
+    onColumnFiltersChange: handleColumnFiltersChange,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
