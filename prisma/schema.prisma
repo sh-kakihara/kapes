@@ -243,6 +243,7 @@ model NoticeDocument {
   notice_date         String   @default("") /// 通知日 YYYY-MM-DD
   comment             String   @default("") @db.Text /// 本文コメント
   representative_name String   @default("代表取締役　柿原邦博") /// 代表取締役名
+  is_visible          Boolean  @default(false) /// 社員への公開フラグ
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
   created_by  String?

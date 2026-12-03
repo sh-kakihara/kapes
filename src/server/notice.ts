@@ -29,6 +29,7 @@ export async function upsertNoticeDocument(data: {
   notice_date: string;
   comment: string;
   representative_name: string;
+  is_visible?: boolean;
 }) {
   const me = await requirePresidentOrAdmin();
   await prisma.noticeDocument.upsert({
@@ -38,6 +39,7 @@ export async function upsertNoticeDocument(data: {
       notice_date: data.notice_date,
       comment: data.comment,
       representative_name: data.representative_name,
+      ...(data.is_visible !== undefined ? { is_visible: data.is_visible } : {}),
       updated_by: me.id,
     },
   });
@@ -118,6 +120,7 @@ export async function upsertBonusNoticeDocument(data: {
   notice_date: string;
   representative_name: string;
   comment: string;
+  is_visible?: boolean;
 }) {
   const me = await requirePresidentOrAdmin();
   await prisma.noticeDocument.upsert({
@@ -136,6 +139,7 @@ export async function upsertBonusNoticeDocument(data: {
       notice_date: data.notice_date,
       representative_name: data.representative_name,
       comment: data.comment,
+      ...(data.is_visible !== undefined ? { is_visible: data.is_visible } : {}),
       updated_by: me.id,
     },
   });

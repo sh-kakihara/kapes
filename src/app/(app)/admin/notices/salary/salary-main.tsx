@@ -21,16 +21,18 @@ type Props = {
   representative: string;
   noticeDate: string;
   comment: string;
+  isVisible: boolean;
   employees: Employee[];
 };
 
-export default function SalaryMain({ years, activeYear, representative, noticeDate, comment, employees }: Props) {
+export default function SalaryMain({ years, activeYear, representative, noticeDate, comment, isVisible, employees }: Props) {
   const router = useRouter();
 
   const [yearList, setYearList] = useState(years);
   const [rep, setRep] = useState(representative);
   const [notice_date, setNoticeDate] = useState(noticeDate);
   const [commentText, setCommentText] = useState(comment);
+  const [visible, setVisible] = useState(isVisible);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
 
@@ -83,6 +85,7 @@ export default function SalaryMain({ years, activeYear, representative, noticeDa
         notice_date,
         comment: commentText,
         representative_name: rep,
+        is_visible: visible,
       });
       setSaveMsg("保存しました");
     } catch { setSaveMsg("保存に失敗しました"); }
@@ -231,6 +234,28 @@ export default function SalaryMain({ years, activeYear, representative, noticeDa
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-y"
             />
           </div>
+
+          <div className="flex items-center justify-between py-2 px-3 rounded bg-gray-50 border">
+            <span className="text-sm text-gray-700">社員に公開する</span>
+            <button
+              type="button"
+              onClick={() => setVisible((v) => !v)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+                visible ? "bg-indigo-600" : "bg-gray-300"
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  visible ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+          {visible && (
+            <p className="text-xs text-indigo-600 bg-indigo-50 border border-indigo-200 rounded px-2 py-1">
+              公開中 — 社員が自分の通知書を閲覧できます
+            </p>
+          )}
 
           {saveMsg && <p className="text-xs text-green-600">{saveMsg}</p>}
 

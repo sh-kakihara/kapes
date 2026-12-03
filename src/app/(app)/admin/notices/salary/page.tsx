@@ -40,6 +40,7 @@ export default async function SalaryNoticePage({
         representative={doc?.representative_name ?? DEFAULT_REP}
         noticeDate={doc?.notice_date ?? ""}
         comment={doc?.comment ?? ""}
+        isVisible={doc?.is_visible ?? false}
         employees={employees}
       />
     </div>

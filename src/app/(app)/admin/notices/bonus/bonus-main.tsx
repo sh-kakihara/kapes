@@ -59,9 +59,11 @@ type Props = {
   bonusSummerDate: string;
   bonusSummerRep: string;
   bonusSummerComment: string;
+  bonusSummerVisible: boolean;
   bonusWinterDate: string;
   bonusWinterRep: string;
   bonusWinterComment: string;
+  bonusWinterVisible: boolean;
   summerEmployees: BonusNoticeEmployee[];
   winterEmployees: BonusNoticeEmployee[];
 };
@@ -72,9 +74,11 @@ export default function BonusMain({
   bonusSummerDate,
   bonusSummerRep,
   bonusSummerComment,
+  bonusSummerVisible,
   bonusWinterDate,
   bonusWinterRep,
   bonusWinterComment,
+  bonusWinterVisible,
   summerEmployees,
   winterEmployees,
 }: Props) {
@@ -85,9 +89,11 @@ export default function BonusMain({
   const [summerDate, setSummerDate] = useState(bonusSummerDate);
   const [summerRep, setSummerRep] = useState(bonusSummerRep);
   const [summerComment, setSummerComment] = useState(bonusSummerComment);
+  const [summerVisible, setSummerVisible] = useState(bonusSummerVisible);
   const [winterDate, setWinterDate] = useState(bonusWinterDate);
   const [winterRep, setWinterRep] = useState(bonusWinterRep);
   const [winterComment, setWinterComment] = useState(bonusWinterComment);
+  const [winterVisible, setWinterVisible] = useState(bonusWinterVisible);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
 
@@ -98,9 +104,11 @@ export default function BonusMain({
   const activeDate = isSummer ? summerDate : winterDate;
   const activeRep = isSummer ? summerRep : winterRep;
   const activeComment = isSummer ? summerComment : winterComment;
+  const activeVisible = isSummer ? summerVisible : winterVisible;
   const setActiveDate = isSummer ? setSummerDate : setWinterDate;
   const setActiveRep = isSummer ? setSummerRep : setWinterRep;
   const setActiveComment = isSummer ? setSummerComment : setWinterComment;
+  const setActiveVisible = isSummer ? setSummerVisible : setWinterVisible;
 
   const rawEmployees = isSummer ? summerEmployees : winterEmployees;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(rawEmployees.map((e) => e.id)));
@@ -152,6 +160,7 @@ export default function BonusMain({
         notice_date: activeDate,
         representative_name: activeRep,
         comment: activeComment,
+        is_visible: activeVisible,
       });
       setSaveMsg("保存しました");
     } catch { setSaveMsg("保存に失敗しました"); }
@@ -375,6 +384,28 @@ export default function BonusMain({
               className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-y"
             />
           </div>
+
+          <div className="flex items-center justify-between py-2 px-3 rounded bg-gray-50 border">
+            <span className="text-sm text-gray-700">社員に公開する</span>
+            <button
+              type="button"
+              onClick={() => setActiveVisible((v) => !v)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+                activeVisible ? "bg-indigo-600" : "bg-gray-300"
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  activeVisible ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+          {activeVisible && (
+            <p className="text-xs text-indigo-600 bg-indigo-50 border border-indigo-200 rounded px-2 py-1">
+              公開中 — 社員が自分の通知書を閲覧できます
+            </p>
+          )}
 
           {saveMsg && <p className="text-xs text-green-600">{saveMsg}</p>}
 

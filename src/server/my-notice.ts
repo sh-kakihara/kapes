@@ -30,13 +30,12 @@ export type MySalaryNotice = {
 };
 
 export async function getMySalaryNoticeYears(): Promise<number[]> {
-  const me = await requireSelf();
-  const records = await prisma.employeeRecord.findMany({
-    where: { user_id: me.id },
+  const docs = await prisma.noticeDocument.findMany({
+    where: { type: "昇給通知", is_visible: true },
     select: { fiscal_year: true },
     orderBy: { fiscal_year: "desc" },
   });
-  return [...new Set(records.map((r) => r.fiscal_year))];
+  return [...new Set(docs.map((d) => d.fiscal_year))];
 }
 
 export async function getMySalaryNotice(fiscal_year: number): Promise<MySalaryNotice | null> {
@@ -81,24 +80,21 @@ export type MyBonusNotice = BonusNoticeEmployee & {
 };
 
 export async function getMyBonusNoticeYears(): Promise<number[]> {
-  const me = await requireSelf();
-  const user = await prisma.user.findUnique({
-    where: { id: me.id },
-    select: { employee_number: true },
+  const docs = await prisma.noticeDocument.findMany({
+    where: { type: "賞与通知", is_visible: true },
+    select: { fiscal_year: true },
+    orderBy: { fiscal_year: "desc" },
   });
-  if (!user?.employee_number) return [];
+  return [...new Set(docs.map((d) => d.fiscal_year))];
+}
 
-  const periods = await prisma.attendancePeriod.findMany({
-    where: { records: { some: { employee_number: user.employee_number } } },
-    select: { name: true },
+export async function getMyBonusSeasons(fiscal_year: number): Promise<("夏期" | "冬期")[]> {
+  const docs = await prisma.noticeDocument.findMany({
+    where: { type: "賞与通知", fiscal_year, is_visible: true },
+    select: { season: true },
+    orderBy: { season: "asc" },
   });
-
-  const years = new Set<number>();
-  for (const p of periods) {
-    const m = p.name.match(/^(\d{4})年度/);
-    if (m) years.add(Number(m[1]));
-  }
-  return [...years].sort((a, b) => b - a);
+  return docs.map((d) => d.season as "夏期" | "冬期");
 }
 
 export async function getMyBonusNotice(
