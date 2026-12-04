@@ -30,8 +30,20 @@ export async function upsertNoticeDocument(data: {
   comment: string;
   representative_name: string;
   is_visible?: boolean;
+  updatedAt?: string;
 }) {
   const me = await requirePresidentOrAdmin();
+
+  if (data.updatedAt) {
+    const existing = await prisma.noticeDocument.findUnique({
+      where: { type_fiscal_year_season: { type: "昇給通知", fiscal_year: data.fiscal_year, season: FIXED_SEASON } },
+      select: { updated_at: true },
+    });
+    if (existing && existing.updated_at.toISOString() !== data.updatedAt) {
+      return { ok: false, conflict: true };
+    }
+  }
+
   await prisma.noticeDocument.upsert({
     where: { type_fiscal_year_season: { type: "昇給通知", fiscal_year: data.fiscal_year, season: FIXED_SEASON } },
     create: { type: "昇給通知", season: FIXED_SEASON, ...data, created_by: me.id, updated_by: me.id },
@@ -121,8 +133,20 @@ export async function upsertBonusNoticeDocument(data: {
   representative_name: string;
   comment: string;
   is_visible?: boolean;
+  updatedAt?: string;
 }) {
   const me = await requirePresidentOrAdmin();
+
+  if (data.updatedAt) {
+    const existing = await prisma.noticeDocument.findUnique({
+      where: { type_fiscal_year_season: { type: "賞与通知", fiscal_year: data.fiscal_year, season: data.season } },
+      select: { updated_at: true },
+    });
+    if (existing && existing.updated_at.toISOString() !== data.updatedAt) {
+      return { ok: false, conflict: true };
+    }
+  }
+
   await prisma.noticeDocument.upsert({
     where: { type_fiscal_year_season: { type: "賞与通知", fiscal_year: data.fiscal_year, season: data.season } },
     create: {

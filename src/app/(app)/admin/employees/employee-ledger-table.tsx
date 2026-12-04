@@ -35,6 +35,23 @@ const multiSelectFilter: FilterFn<Row> = (row, columnId, filterValue: string[]) 
 };
 multiSelectFilter.autoRemove = (val: string[]) => !val || val.length === 0;
 
+// 「〇〇以上・〇〇以下」範囲フィルター（filterValue: [min: string, max: string]）
+const rangeFilter: FilterFn<Row> = (row, columnId, filterValue: [string, string]) => {
+  const [minStr, maxStr] = filterValue ?? ["", ""];
+  const min = minStr !== "" ? Number(minStr) : null;
+  const max = maxStr !== "" ? Number(maxStr) : null;
+  if (min == null && max == null) return true;
+  const rawStr = String(row.getValue(columnId) ?? "");
+  if (rawStr === "") return true;
+  // カンマ・「年」「歳」を除去して数値化
+  const val = Number(rawStr.replace(/,/g, "").replace(/[年歳]/g, ""));
+  if (isNaN(val)) return true;
+  if (min != null && val < min) return false;
+  if (max != null && val > max) return false;
+  return true;
+};
+rangeFilter.autoRemove = (val: [string, string]) => !val || (val[0] === "" && val[1] === "");
+
 // ---------- types ----------
 type User = {
   id: string;
@@ -46,6 +63,7 @@ type User = {
   department: { name: string } | null;
   section: { name: string } | null;
   managed_section2: { name: string } | null;
+  group: { name: string } | null;
 };
 type EmpRecord = {
   id?: string;
@@ -100,7 +118,35 @@ declare module "@tanstack/react-table" {
     stickyLeft?: number;
     noFilter?: boolean;
     group?: string;
+    filterVariant?: "range";
   }
+}
+
+// ---------- RangeFilter ----------
+function RangeFilter({ column, title }: { column: import("@tanstack/react-table").Column<Row>; title: string }) {
+  const filter = (column.getFilterValue() as [string, string]) ?? ["", ""];
+  return (
+    <div className="px-1 py-0.5">
+      <div className="text-xs font-medium text-gray-600 mb-1 truncate">{title}</div>
+      <div className="flex items-center gap-0.5">
+        <input
+          type="number"
+          value={filter[0]}
+          onChange={(e) => column.setFilterValue([e.target.value, filter[1]])}
+          placeholder="以上"
+          className="w-14 border border-gray-300 rounded px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+        />
+        <span className="text-xs text-gray-400">〜</span>
+        <input
+          type="number"
+          value={filter[1]}
+          onChange={(e) => column.setFilterValue([filter[0], e.target.value])}
+          placeholder="以下"
+          className="w-14 border border-gray-300 rounded px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+        />
+      </div>
+    </div>
+  );
 }
 
 // ---------- MoneyInput ----------
@@ -223,6 +269,7 @@ function EditModal({ row, fiscalYear, onClose, onSaved }: { row: Row; fiscalYear
   const [form, setForm] = useState<EmployeeRecordData>(toFormData(row.record));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const initialUpdatedAt = (row.record as Record<string, unknown> | null)?.updated_at as string | undefined;
 
   function setField(key: string, value: string | number | null) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -231,11 +278,10 @@ function EditModal({ row, fiscalYear, onClose, onSaved }: { row: Row; fiscalYear
   async function handleSave() {
     setSaving(true); setError("");
     try {
-      const [res] = await Promise.all([
-        upsertEmployeeRecord(row.user.id, fiscalYear, form),
-      ]);
+      const res = await upsertEmployeeRecord(row.user.id, fiscalYear, form, initialUpdatedAt);
       setSaving(false);
       if (res.ok) onSaved();
+      else if ("conflict" in res && res.conflict) setError("他のユーザーが更新しました。画面を再読み込みして再入力してください。");
       else setError("保存に失敗しました");
     } catch (e) {
       setSaving(false);
@@ -358,7 +404,7 @@ function EditModal({ row, fiscalYear, onClose, onSaved }: { row: Row; fiscalYear
 
 // ---------- column definitions ----------
 // グループ境界列のキーセット（右境界線を強調）
-const GROUP_LAST_KEYS = new Set(["job_title", "specified_skilled_years", "curr_notes"]);
+const GROUP_LAST_KEYS = new Set(["job_title", "specified_skilled_years", "curr_notes", "group"]);
 
 function makeColumns(refDate: Date): ColumnDef<Row>[] {
   function faceted(id: string, label: string, accessorFn: (r: Row) => string, opts?: { stickyLeft?: number; noFilter?: boolean }): ColumnDef<Row> {
@@ -369,14 +415,23 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
       meta: { stickyLeft: opts?.stickyLeft, noFilter: opts?.noFilter },
     };
   }
+  function numeric(id: string, label: string, accessorFn: (r: Row) => string): ColumnDef<Row> {
+    return {
+      id, accessorFn,
+      header: label,
+      filterFn: rangeFilter,
+      meta: { filterVariant: "range" },
+    };
+  }
   return [
     // 基本情報（sticky）
     faceted("employee_number", "社員番号", (r) => r.user.employee_number ?? "", { stickyLeft: 0 }),
     faceted("name",            "氏名",     (r) => r.user.name,                  { stickyLeft: 96 }),
     faceted("department",      "部署",     (r) => r.user.department?.name ?? "", { stickyLeft: 176 }),
     faceted("section",         "課",       (r) => r.user.section?.name ?? "",    { stickyLeft: 256 }),
-    faceted("managed_section2", "担当課２", (r) => r.user.managed_section2?.name ?? "",                  { stickyLeft: 336 }),
-    faceted("job_title",       "役職",     (r) => (rec(r, "job_title") as string) ?? "", { stickyLeft: 416 }),
+    faceted("managed_section2", "課２",     (r) => r.user.managed_section2?.name ?? "",                  { stickyLeft: 336 }),
+    faceted("group",            "グループ", (r) => r.user.group?.name ?? "",                               { stickyLeft: 416 }),
+    faceted("job_title",       "役職",     (r) => (rec(r, "job_title") as string) ?? "", { stickyLeft: 496 }),
     // 基本情報（非sticky）
     faceted("employee_type",   "社員種別", (r) => r.user.employee_type ?? ""),
     faceted("employment_type", "雇用形態", (r) => (rec(r, "employment_type") as string) ?? ""),
@@ -392,40 +447,40 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
         ) : null,
     },
     faceted("hire_date",       "入社年月日", (r) => fmtDate(rec(r, "hire_date") as string | null)),
-    faceted("years",           "勤続年数",  (r) => calcYears(rec(r, "hire_date") as string | null, refDate)),
+    numeric("years",           "勤続年数",  (r) => calcYears(rec(r, "hire_date") as string | null, refDate)),
     faceted("birth_date",      "生年月日",  (r) => fmtDate(rec(r, "birth_date") as string | null)),
-    faceted("age",             "年齢",      (r) => calcAge(rec(r, "birth_date") as string | null, refDate)),
+    numeric("age",             "年齢",      (r) => calcAge(rec(r, "birth_date") as string | null, refDate)),
     faceted("gender",           "性別",      (r) => (rec(r, "gender") as string) ?? ""),
     faceted("education",        "最終学歴",  (r) => (rec(r, "education") as string) ?? ""),
     faceted("training_period",       "実習生期",        (r) => (rec(r, "training_period") as string) ?? ""),
     faceted("tech_intern_1_date",    "技能実習生１号",  (r) => fmtDate(rec(r, "tech_intern_1_date") as string | null)),
-    faceted("tech_intern_1_years",   "（１号）年数",   (r) => calcYears(rec(r, "tech_intern_1_date") as string | null, refDate)),
+    numeric("tech_intern_1_years",   "（１号）年数",   (r) => calcYears(rec(r, "tech_intern_1_date") as string | null, refDate)),
     faceted("tech_intern_3_date",    "技能実習生３号",  (r) => fmtDate(rec(r, "tech_intern_3_date") as string | null)),
-    faceted("tech_intern_3_years",   "（３号）年数",   (r) => calcYears(rec(r, "tech_intern_3_date") as string | null, refDate)),
+    numeric("tech_intern_3_years",   "（３号）年数",   (r) => calcYears(rec(r, "tech_intern_3_date") as string | null, refDate)),
     faceted("specified_skilled_date","特定技能",        (r) => fmtDate(rec(r, "specified_skilled_date") as string | null)),
-    faceted("specified_skilled_years","（特定）年数",  (r) => calcYears(rec(r, "specified_skilled_date") as string | null, refDate)),
+    numeric("specified_skilled_years","（特定）年数",  (r) => calcYears(rec(r, "specified_skilled_date") as string | null, refDate)),
     // 前年参照（読み取り専用）
     faceted("prev_summer_director_eval", "前年夏部長評価", (r) => r.prevYear?.summer_director_eval ?? ""),
     faceted("prev_summer_president_eval","前年夏社長評価", (r) => r.prevYear?.summer_president_eval ?? ""),
-    faceted("prev_summer_bonus",         "前年夏賞与額",   (r) => r.prevYear?.summer_bonus != null ? fmt(r.prevYear.summer_bonus) : ""),
+    numeric("prev_summer_bonus",         "前年夏賞与額",   (r) => r.prevYear?.summer_bonus != null ? fmt(r.prevYear.summer_bonus) : ""),
     faceted("prev_winter_director_eval", "前年冬部長評価", (r) => r.prevYear?.winter_director_eval ?? ""),
     faceted("prev_winter_president_eval","前年冬社長評価", (r) => r.prevYear?.winter_president_eval ?? ""),
-    faceted("prev_winter_bonus",         "前年冬賞与額",   (r) => r.prevYear?.winter_bonus != null ? fmt(r.prevYear.winter_bonus) : ""),
+    numeric("prev_winter_bonus",         "前年冬賞与額",   (r) => r.prevYear?.winter_bonus != null ? fmt(r.prevYear.winter_bonus) : ""),
     // 今年度
-    faceted("prev_annual_income",      "前年度年収", (r) => fmt(rec(r, "prev_annual_income") as number)),
-    faceted("curr_base_salary",        "基本給",   (r) => fmt(rec(r, "curr_base_salary") as number)),
-    faceted("curr_position_allowance", "役職手当", (r) => fmt(rec(r, "curr_position_allowance") as number)),
-    faceted("curr_salary_increase",    "昇給額",   (r) => fmt(rec(r, "curr_salary_increase") as number)),
+    numeric("prev_annual_income",      "前年度年収", (r) => fmt(rec(r, "prev_annual_income") as number)),
+    numeric("curr_base_salary",        "基本給",   (r) => fmt(rec(r, "curr_base_salary") as number)),
+    numeric("curr_position_allowance", "役職手当", (r) => fmt(rec(r, "curr_position_allowance") as number)),
+    numeric("curr_salary_increase",    "昇給額",   (r) => fmt(rec(r, "curr_salary_increase") as number)),
     faceted("curr_summer_director_eval", "夏部長評価", (r) => (rec(r, "curr_summer_director_eval") as string) ?? ""),
     faceted("curr_summer_president_eval","夏社長評価", (r) => (rec(r, "curr_summer_president_eval") as string) ?? ""),
-    faceted("curr_summer_bonus",         "夏期賞与額", (r) => fmt(rec(r, "curr_summer_bonus") as number)),
-    faceted("curr_summer_bonus_add",     "夏期精勤手当", (r) => { const v = rec(r, "curr_summer_bonus_add"); return v != null ? fmt(v as number) : ""; }),
-    faceted("curr_summer_payment",       "夏期支給額", (r) => { const v = rec(r, "curr_summer_payment"); return v != null ? fmt(v as number) : ""; }),
+    numeric("curr_summer_bonus",         "夏期賞与額", (r) => fmt(rec(r, "curr_summer_bonus") as number)),
+    numeric("curr_summer_bonus_add",     "夏期精勤手当", (r) => { const v = rec(r, "curr_summer_bonus_add"); return v != null ? fmt(v as number) : ""; }),
+    numeric("curr_summer_payment",       "夏期支給額", (r) => { const v = rec(r, "curr_summer_payment"); return v != null ? fmt(v as number) : ""; }),
     faceted("curr_winter_director_eval", "冬部長評価", (r) => (rec(r, "curr_winter_director_eval") as string) ?? ""),
     faceted("curr_winter_president_eval","冬社長評価", (r) => (rec(r, "curr_winter_president_eval") as string) ?? ""),
-    faceted("curr_winter_bonus",         "冬期賞与額", (r) => fmt(rec(r, "curr_winter_bonus") as number)),
-    faceted("curr_winter_bonus_add",     "冬期精勤手当", (r) => { const v = rec(r, "curr_winter_bonus_add"); return v != null ? fmt(v as number) : ""; }),
-    faceted("curr_winter_payment",       "冬期支給額", (r) => { const v = rec(r, "curr_winter_payment"); return v != null ? fmt(v as number) : ""; }),
+    numeric("curr_winter_bonus",         "冬期賞与額", (r) => fmt(rec(r, "curr_winter_bonus") as number)),
+    numeric("curr_winter_bonus_add",     "冬期精勤手当", (r) => { const v = rec(r, "curr_winter_bonus_add"); return v != null ? fmt(v as number) : ""; }),
+    numeric("curr_winter_payment",       "冬期支給額", (r) => { const v = rec(r, "curr_winter_payment"); return v != null ? fmt(v as number) : ""; }),
     faceted("curr_notes", "備考", (r) => (rec(r, "curr_notes") as string) ?? ""),
   ];
 }
@@ -433,7 +488,7 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
 // グループヘッダー定義（列数は COLUMNS に合わせる）
 function makeColGroupSpans(fy: number, showInternCols: boolean) {
   return [
-    { label: "基本情報",     count: 15 },
+    { label: "基本情報",     count: 16 },
     ...(showInternCols ? [{ label: "実習生情報", count: 7 }] : []),
     { label: `${fy - 1}年度参照`, count: 6 },
     { label: `${fy}年度`, count: 15 },
@@ -443,6 +498,7 @@ function makeColGroupSpans(fy: number, showInternCols: boolean) {
 // 列幅マップ（sticky列はpx、それ以外はtailwind）
 const COL_WIDTH: Record<string, string> = {
   employee_number: "w-24", name: "w-20", department: "w-20", section: "w-20", managed_section2: "w-20", job_title: "w-24",
+  group: "w-20",
   employee_type: "w-24", employment_type: "w-24",
   hire_date: "w-28", years: "w-20", birth_date: "w-28", age: "w-14", gender: "w-14", education: "w-28", training_period: "w-24",
   prev_annual_income: "w-28", curr_base_salary: "w-24", curr_position_allowance: "w-24", curr_salary_increase: "w-20",
@@ -488,6 +544,14 @@ export default function EmployeeLedgerTable({
   const router = useRouter();
   const rows = initialRows;
   const [editRow, setEditRow] = useState<Row | null>(null);
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem("ledger-scroll-y");
+    if (saved) {
+      sessionStorage.removeItem("ledger-scroll-y");
+      window.scrollTo({ top: parseInt(saved), behavior: "instant" });
+    }
+  }, []);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{ imported: number; errors: { line: number; message: string }[] } | null>(null);
   const [creatingYear, setCreatingYear] = useState(false);
@@ -597,7 +661,7 @@ export default function EmployeeLedgerTable({
   const table = useReactTable({
     data: tableData,
     columns,
-    filterFns: { multiSelectFilter },
+    filterFns: { multiSelectFilter, rangeFilter },
     state: { sorting, columnFilters },
     onSortingChange: handleSortingChange,
     onColumnFiltersChange: handleColumnFiltersChange,
@@ -631,6 +695,7 @@ export default function EmployeeLedgerTable({
 
   async function handleSaved() {
     setEditRow(null);
+    sessionStorage.setItem("ledger-scroll-y", String(window.scrollY));
     window.location.reload();
   }
 
@@ -849,7 +914,10 @@ export default function EmployeeLedgerTable({
                       ${isSticky ? "sticky z-20 bg-gray-50 shadow-[1px_0_0_#e5e7eb]" : ""}`}
                     style={isSticky ? { left: meta!.stickyLeft } : undefined}
                   >
-                    <FacetedFilter column={header.column} title={String(header.column.columnDef.header)} />
+                    {header.column.columnDef.meta?.filterVariant === "range"
+                      ? <RangeFilter column={header.column} title={String(header.column.columnDef.header)} />
+                      : <FacetedFilter column={header.column} title={String(header.column.columnDef.header)} />
+                    }
                   </th>
                 );
               })}

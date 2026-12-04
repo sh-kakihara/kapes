@@ -45,10 +45,12 @@ export default async function BonusNoticePage({
         bonusSummerRep={summerDoc?.representative_name ?? defaultRep}
         bonusSummerComment={summerDoc?.comment ?? ""}
         bonusSummerVisible={summerDoc?.is_visible ?? false}
+        summerUpdatedAt={summerDoc?.updated_at.toISOString()}
         bonusWinterDate={winterDoc?.notice_date ?? ""}
         bonusWinterRep={winterDoc?.representative_name ?? defaultRep}
         bonusWinterComment={winterDoc?.comment ?? ""}
         bonusWinterVisible={winterDoc?.is_visible ?? false}
+        winterUpdatedAt={winterDoc?.updated_at.toISOString()}
         summerEmployees={summerEmps}
         winterEmployees={winterEmps}
       />

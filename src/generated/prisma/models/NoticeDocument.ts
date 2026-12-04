@@ -42,6 +42,7 @@ export type NoticeDocumentMinAggregateOutputType = {
   notice_date: string | null
   comment: string | null
   representative_name: string | null
+  is_visible: boolean | null
   created_at: Date | null
   updated_at: Date | null
   created_by: string | null
@@ -56,6 +57,7 @@ export type NoticeDocumentMaxAggregateOutputType = {
   notice_date: string | null
   comment: string | null
   representative_name: string | null
+  is_visible: boolean | null
   created_at: Date | null
   updated_at: Date | null
   created_by: string | null
@@ -70,6 +72,7 @@ export type NoticeDocumentCountAggregateOutputType = {
   notice_date: number
   comment: number
   representative_name: number
+  is_visible: number
   created_at: number
   updated_at: number
   created_by: number
@@ -94,6 +97,7 @@ export type NoticeDocumentMinAggregateInputType = {
   notice_date?: true
   comment?: true
   representative_name?: true
+  is_visible?: true
   created_at?: true
   updated_at?: true
   created_by?: true
@@ -108,6 +112,7 @@ export type NoticeDocumentMaxAggregateInputType = {
   notice_date?: true
   comment?: true
   representative_name?: true
+  is_visible?: true
   created_at?: true
   updated_at?: true
   created_by?: true
@@ -122,6 +127,7 @@ export type NoticeDocumentCountAggregateInputType = {
   notice_date?: true
   comment?: true
   representative_name?: true
+  is_visible?: true
   created_at?: true
   updated_at?: true
   created_by?: true
@@ -223,6 +229,7 @@ export type NoticeDocumentGroupByOutputType = {
   notice_date: string
   comment: string
   representative_name: string
+  is_visible: boolean
   created_at: Date
   updated_at: Date
   created_by: string | null
@@ -260,6 +267,7 @@ export type NoticeDocumentWhereInput = {
   notice_date?: Prisma.StringFilter<"NoticeDocument"> | string
   comment?: Prisma.StringFilter<"NoticeDocument"> | string
   representative_name?: Prisma.StringFilter<"NoticeDocument"> | string
+  is_visible?: Prisma.BoolFilter<"NoticeDocument"> | boolean
   created_at?: Prisma.DateTimeFilter<"NoticeDocument"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"NoticeDocument"> | Date | string
   created_by?: Prisma.StringNullableFilter<"NoticeDocument"> | string | null
@@ -274,6 +282,7 @@ export type NoticeDocumentOrderByWithRelationInput = {
   notice_date?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   representative_name?: Prisma.SortOrder
+  is_visible?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -292,6 +301,7 @@ export type NoticeDocumentWhereUniqueInput = Prisma.AtLeast<{
   notice_date?: Prisma.StringFilter<"NoticeDocument"> | string
   comment?: Prisma.StringFilter<"NoticeDocument"> | string
   representative_name?: Prisma.StringFilter<"NoticeDocument"> | string
+  is_visible?: Prisma.BoolFilter<"NoticeDocument"> | boolean
   created_at?: Prisma.DateTimeFilter<"NoticeDocument"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"NoticeDocument"> | Date | string
   created_by?: Prisma.StringNullableFilter<"NoticeDocument"> | string | null
@@ -306,6 +316,7 @@ export type NoticeDocumentOrderByWithAggregationInput = {
   notice_date?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   representative_name?: Prisma.SortOrder
+  is_visible?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -328,6 +339,7 @@ export type NoticeDocumentScalarWhereWithAggregatesInput = {
   notice_date?: Prisma.StringWithAggregatesFilter<"NoticeDocument"> | string
   comment?: Prisma.StringWithAggregatesFilter<"NoticeDocument"> | string
   representative_name?: Prisma.StringWithAggregatesFilter<"NoticeDocument"> | string
+  is_visible?: Prisma.BoolWithAggregatesFilter<"NoticeDocument"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"NoticeDocument"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"NoticeDocument"> | Date | string
   created_by?: Prisma.StringNullableWithAggregatesFilter<"NoticeDocument"> | string | null
@@ -342,6 +354,7 @@ export type NoticeDocumentCreateInput = {
   notice_date?: string
   comment?: string
   representative_name?: string
+  is_visible?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   created_by?: string | null
@@ -356,6 +369,7 @@ export type NoticeDocumentUncheckedCreateInput = {
   notice_date?: string
   comment?: string
   representative_name?: string
+  is_visible?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   created_by?: string | null
@@ -370,6 +384,7 @@ export type NoticeDocumentUpdateInput = {
   notice_date?: Prisma.StringFieldUpdateOperationsInput | string
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   representative_name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   created_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -384,6 +399,7 @@ export type NoticeDocumentUncheckedUpdateInput = {
   notice_date?: Prisma.StringFieldUpdateOperationsInput | string
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   representative_name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   created_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -398,6 +414,7 @@ export type NoticeDocumentCreateManyInput = {
   notice_date?: string
   comment?: string
   representative_name?: string
+  is_visible?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   created_by?: string | null
@@ -412,6 +429,7 @@ export type NoticeDocumentUpdateManyMutationInput = {
   notice_date?: Prisma.StringFieldUpdateOperationsInput | string
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   representative_name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   created_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -426,6 +444,7 @@ export type NoticeDocumentUncheckedUpdateManyInput = {
   notice_date?: Prisma.StringFieldUpdateOperationsInput | string
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   representative_name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   created_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -446,6 +465,7 @@ export type NoticeDocumentCountOrderByAggregateInput = {
   notice_date?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   representative_name?: Prisma.SortOrder
+  is_visible?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -464,6 +484,7 @@ export type NoticeDocumentMaxOrderByAggregateInput = {
   notice_date?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   representative_name?: Prisma.SortOrder
+  is_visible?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -478,6 +499,7 @@ export type NoticeDocumentMinOrderByAggregateInput = {
   notice_date?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   representative_name?: Prisma.SortOrder
+  is_visible?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -498,6 +520,7 @@ export type NoticeDocumentSelect<ExtArgs extends runtime.Types.Extensions.Intern
   notice_date?: boolean
   comment?: boolean
   representative_name?: boolean
+  is_visible?: boolean
   created_at?: boolean
   updated_at?: boolean
   created_by?: boolean
@@ -512,6 +535,7 @@ export type NoticeDocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   notice_date?: boolean
   comment?: boolean
   representative_name?: boolean
+  is_visible?: boolean
   created_at?: boolean
   updated_at?: boolean
   created_by?: boolean
@@ -526,6 +550,7 @@ export type NoticeDocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   notice_date?: boolean
   comment?: boolean
   representative_name?: boolean
+  is_visible?: boolean
   created_at?: boolean
   updated_at?: boolean
   created_by?: boolean
@@ -540,13 +565,14 @@ export type NoticeDocumentSelectScalar = {
   notice_date?: boolean
   comment?: boolean
   representative_name?: boolean
+  is_visible?: boolean
   created_at?: boolean
   updated_at?: boolean
   created_by?: boolean
   updated_by?: boolean
 }
 
-export type NoticeDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "fiscal_year" | "season" | "notice_date" | "comment" | "representative_name" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["noticeDocument"]>
+export type NoticeDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "fiscal_year" | "season" | "notice_date" | "comment" | "representative_name" | "is_visible" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["noticeDocument"]>
 
 export type $NoticeDocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "NoticeDocument"
@@ -577,6 +603,10 @@ export type $NoticeDocumentPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * 代表取締役名
      */
     representative_name: string
+    /**
+     * 社員への公開フラグ
+     */
+    is_visible: boolean
     created_at: Date
     updated_at: Date
     created_by: string | null
@@ -1011,6 +1041,7 @@ export interface NoticeDocumentFieldRefs {
   readonly notice_date: Prisma.FieldRef<"NoticeDocument", 'String'>
   readonly comment: Prisma.FieldRef<"NoticeDocument", 'String'>
   readonly representative_name: Prisma.FieldRef<"NoticeDocument", 'String'>
+  readonly is_visible: Prisma.FieldRef<"NoticeDocument", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"NoticeDocument", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"NoticeDocument", 'DateTime'>
   readonly created_by: Prisma.FieldRef<"NoticeDocument", 'String'>

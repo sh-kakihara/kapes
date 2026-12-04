@@ -158,6 +158,7 @@ export async function getEmployeeRecords(selectedFiscalYear: number) {
       department: true,
       section: true,
       managed_section2: true,
+      group: true,
       employee_records: {
         where: { fiscal_year: { in: [selectedFiscalYear, selectedFiscalYear - 1] } },
       },
@@ -195,6 +196,7 @@ export async function getEmployeeRecords(selectedFiscalYear: number) {
           curr_winter_director_eval: rec.curr_winter_director_eval,
           curr_winter_president_eval: rec.curr_winter_president_eval,
           curr_notes: rec.curr_notes,
+          updated_at: rec.updated_at.toISOString(),
         }
       : null;
 
@@ -209,6 +211,7 @@ export async function getEmployeeRecords(selectedFiscalYear: number) {
         department: u.department,
         section: u.section,
         managed_section2: u.managed_section2,
+        group: u.group,
       },
       record,
       prevYear: prevRec
@@ -229,8 +232,19 @@ export async function upsertEmployeeRecord(
   userId: string,
   fiscalYear: number,
   data: EmployeeRecordData,
+  updatedAt?: string,
 ) {
   const me = await requirePresidentOrAdmin();
+
+  if (updatedAt) {
+    const existing = await prisma.employeeRecord.findUnique({
+      where: { user_id_fiscal_year: { user_id: userId, fiscal_year: fiscalYear } },
+      select: { updated_at: true },
+    });
+    if (existing && existing.updated_at.toISOString() !== updatedAt) {
+      return { ok: false, conflict: true };
+    }
+  }
 
   const parsed = {
     job_title: data.job_title ?? null,

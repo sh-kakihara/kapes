@@ -14,7 +14,6 @@ export default async function MyNoticePrintSalaryPage({
 
   const sp = await searchParams;
   const fiscal_year = Number(sp.fiscal_year ?? new Date().getFullYear());
-
   const notice = await getMySalaryNotice(fiscal_year);
   if (!notice) redirect("/my-notices/salary");
 

@@ -73,7 +73,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
   const sections = departments.find((d) => d.id === form.department_id)?.sections ?? [];
   const selectedSection = sections.find((s) => s.id === form.section_id);
   const sectionHasLeader = selectedSection?.has_leader ?? false;
-  const groups = (!isManagerOrAbove && sectionHasLeader) ? (selectedSection?.groups ?? []) : [];
+  const groups = !isManagerOrAbove ? (selectedSection?.groups ?? []) : [];
 
   function openNew() {
     setForm({ employee_number: "", login_id: "", name: "", password: "", role: "STAFF", department_id: "", section_id: "", managed_section2_id: "", group_id: "", is_active: true, employee_type: "", can_view_evaluations: false, can_view_notices: false, hire_date: "", resign_date: "" });

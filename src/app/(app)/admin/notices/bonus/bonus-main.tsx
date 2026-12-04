@@ -60,10 +60,12 @@ type Props = {
   bonusSummerRep: string;
   bonusSummerComment: string;
   bonusSummerVisible: boolean;
+  summerUpdatedAt?: string;
   bonusWinterDate: string;
   bonusWinterRep: string;
   bonusWinterComment: string;
   bonusWinterVisible: boolean;
+  winterUpdatedAt?: string;
   summerEmployees: BonusNoticeEmployee[];
   winterEmployees: BonusNoticeEmployee[];
 };
@@ -75,10 +77,12 @@ export default function BonusMain({
   bonusSummerRep,
   bonusSummerComment,
   bonusSummerVisible,
+  summerUpdatedAt,
   bonusWinterDate,
   bonusWinterRep,
   bonusWinterComment,
   bonusWinterVisible,
+  winterUpdatedAt,
   summerEmployees,
   winterEmployees,
 }: Props) {
@@ -151,18 +155,25 @@ export default function BonusMain({
 
   function resetAll() { setColumnFilters([]); setSorting([]); }
 
+  const activeUpdatedAt = isSummer ? summerUpdatedAt : winterUpdatedAt;
+
   async function handleSave() {
     setSaving(true); setSaveMsg("");
     try {
-      await upsertBonusNoticeDocument({
+      const res = await upsertBonusNoticeDocument({
         fiscal_year: activeYear,
         season: bonusSeason,
         notice_date: activeDate,
         representative_name: activeRep,
         comment: activeComment,
         is_visible: activeVisible,
+        updatedAt: activeUpdatedAt,
       });
-      setSaveMsg("保存しました");
+      if (res && "conflict" in res && res.conflict) {
+        setSaveMsg("他のユーザーが更新しました。画面を再読み込みして再入力してください。");
+      } else {
+        setSaveMsg("保存しました");
+      }
     } catch { setSaveMsg("保存に失敗しました"); }
     finally { setSaving(false); }
   }

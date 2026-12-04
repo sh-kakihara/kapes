@@ -22,10 +22,11 @@ type Props = {
   noticeDate: string;
   comment: string;
   isVisible: boolean;
+  updatedAt?: string;
   employees: Employee[];
 };
 
-export default function SalaryMain({ years, activeYear, representative, noticeDate, comment, isVisible, employees }: Props) {
+export default function SalaryMain({ years, activeYear, representative, noticeDate, comment, isVisible, updatedAt, employees }: Props) {
   const router = useRouter();
 
   const [yearList, setYearList] = useState(years);
@@ -80,14 +81,19 @@ export default function SalaryMain({ years, activeYear, representative, noticeDa
   async function handleSave() {
     setSaving(true); setSaveMsg("");
     try {
-      await upsertNoticeDocument({
+      const res = await upsertNoticeDocument({
         fiscal_year: activeYear,
         notice_date,
         comment: commentText,
         representative_name: rep,
         is_visible: visible,
+        updatedAt,
       });
-      setSaveMsg("保存しました");
+      if (res && "conflict" in res && res.conflict) {
+        setSaveMsg("他のユーザーが更新しました。画面を再読み込みして再入力してください。");
+      } else {
+        setSaveMsg("保存しました");
+      }
     } catch { setSaveMsg("保存に失敗しました"); }
     finally { setSaving(false); }
   }

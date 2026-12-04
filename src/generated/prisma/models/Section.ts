@@ -201,7 +201,7 @@ export type SectionWhereInput = {
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
   groups?: Prisma.GroupListRelationFilter
   users?: Prisma.UserListRelationFilter
-  users2?: Prisma.UserListRelationFilter
+  managed_section2_users?: Prisma.UserListRelationFilter
 }
 
 export type SectionOrderByWithRelationInput = {
@@ -215,7 +215,7 @@ export type SectionOrderByWithRelationInput = {
   department?: Prisma.DepartmentOrderByWithRelationInput
   groups?: Prisma.GroupOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
-  users2?: Prisma.UserOrderByRelationAggregateInput
+  managed_section2_users?: Prisma.UserOrderByRelationAggregateInput
 }
 
 export type SectionWhereUniqueInput = Prisma.AtLeast<{
@@ -233,7 +233,7 @@ export type SectionWhereUniqueInput = Prisma.AtLeast<{
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
   groups?: Prisma.GroupListRelationFilter
   users?: Prisma.UserListRelationFilter
-  users2?: Prisma.UserListRelationFilter
+  managed_section2_users?: Prisma.UserListRelationFilter
 }, "id" | "department_id_name">
 
 export type SectionOrderByWithAggregationInput = {
@@ -272,7 +272,7 @@ export type SectionCreateInput = {
   department: Prisma.DepartmentCreateNestedOneWithoutSectionsInput
   groups?: Prisma.GroupCreateNestedManyWithoutSectionInput
   users?: Prisma.UserCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionUncheckedCreateInput = {
@@ -285,7 +285,7 @@ export type SectionUncheckedCreateInput = {
   deleted_at?: Date | string | null
   groups?: Prisma.GroupUncheckedCreateNestedManyWithoutSectionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserUncheckedCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserUncheckedCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionUpdateInput = {
@@ -298,7 +298,7 @@ export type SectionUpdateInput = {
   department?: Prisma.DepartmentUpdateOneRequiredWithoutSectionsNestedInput
   groups?: Prisma.GroupUpdateManyWithoutSectionNestedInput
   users?: Prisma.UserUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUpdateManyWithoutManaged_section2NestedInput
 }
 
 export type SectionUncheckedUpdateInput = {
@@ -311,7 +311,7 @@ export type SectionUncheckedUpdateInput = {
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   groups?: Prisma.GroupUncheckedUpdateManyWithoutSectionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUncheckedUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUncheckedUpdateManyWithoutManaged_section2NestedInput
 }
 
 export type SectionCreateManyInput = {
@@ -460,9 +460,9 @@ export type SectionCreateNestedOneWithoutUsersInput = {
   connect?: Prisma.SectionWhereUniqueInput
 }
 
-export type SectionCreateNestedOneWithoutUsers2Input = {
-  create?: Prisma.XOR<Prisma.SectionCreateWithoutUsers2Input, Prisma.SectionUncheckedCreateWithoutUsers2Input>
-  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutUsers2Input
+export type SectionCreateNestedOneWithoutManaged_section2_usersInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutManaged_section2_usersInput, Prisma.SectionUncheckedCreateWithoutManaged_section2_usersInput>
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutManaged_section2_usersInput
   connect?: Prisma.SectionWhereUniqueInput
 }
 
@@ -476,14 +476,14 @@ export type SectionUpdateOneWithoutUsersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SectionUpdateToOneWithWhereWithoutUsersInput, Prisma.SectionUpdateWithoutUsersInput>, Prisma.SectionUncheckedUpdateWithoutUsersInput>
 }
 
-export type SectionUpdateOneWithoutUsers2NestedInput = {
-  create?: Prisma.XOR<Prisma.SectionCreateWithoutUsers2Input, Prisma.SectionUncheckedCreateWithoutUsers2Input>
-  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutUsers2Input
-  upsert?: Prisma.SectionUpsertWithoutUsers2Input
+export type SectionUpdateOneWithoutManaged_section2_usersNestedInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutManaged_section2_usersInput, Prisma.SectionUncheckedCreateWithoutManaged_section2_usersInput>
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutManaged_section2_usersInput
+  upsert?: Prisma.SectionUpsertWithoutManaged_section2_usersInput
   disconnect?: Prisma.SectionWhereInput | boolean
   delete?: Prisma.SectionWhereInput | boolean
   connect?: Prisma.SectionWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.SectionUpdateToOneWithWhereWithoutUsers2Input, Prisma.SectionUpdateWithoutUsers2Input>, Prisma.SectionUncheckedUpdateWithoutUsers2Input>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SectionUpdateToOneWithWhereWithoutManaged_section2_usersInput, Prisma.SectionUpdateWithoutManaged_section2_usersInput>, Prisma.SectionUncheckedUpdateWithoutManaged_section2_usersInput>
 }
 
 export type SectionCreateWithoutDepartmentInput = {
@@ -495,7 +495,7 @@ export type SectionCreateWithoutDepartmentInput = {
   deleted_at?: Date | string | null
   groups?: Prisma.GroupCreateNestedManyWithoutSectionInput
   users?: Prisma.UserCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionUncheckedCreateWithoutDepartmentInput = {
@@ -507,7 +507,7 @@ export type SectionUncheckedCreateWithoutDepartmentInput = {
   deleted_at?: Date | string | null
   groups?: Prisma.GroupUncheckedCreateNestedManyWithoutSectionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserUncheckedCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserUncheckedCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionCreateOrConnectWithoutDepartmentInput = {
@@ -558,7 +558,7 @@ export type SectionCreateWithoutGroupsInput = {
   deleted_at?: Date | string | null
   department: Prisma.DepartmentCreateNestedOneWithoutSectionsInput
   users?: Prisma.UserCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionUncheckedCreateWithoutGroupsInput = {
@@ -570,7 +570,7 @@ export type SectionUncheckedCreateWithoutGroupsInput = {
   updated_at?: Date | string
   deleted_at?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserUncheckedCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserUncheckedCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionCreateOrConnectWithoutGroupsInput = {
@@ -598,7 +598,7 @@ export type SectionUpdateWithoutGroupsInput = {
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   department?: Prisma.DepartmentUpdateOneRequiredWithoutSectionsNestedInput
   users?: Prisma.UserUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUpdateManyWithoutManaged_section2NestedInput
 }
 
 export type SectionUncheckedUpdateWithoutGroupsInput = {
@@ -610,7 +610,7 @@ export type SectionUncheckedUpdateWithoutGroupsInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUncheckedUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUncheckedUpdateManyWithoutManaged_section2NestedInput
 }
 
 export type SectionCreateWithoutUsersInput = {
@@ -622,7 +622,7 @@ export type SectionCreateWithoutUsersInput = {
   deleted_at?: Date | string | null
   department: Prisma.DepartmentCreateNestedOneWithoutSectionsInput
   groups?: Prisma.GroupCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionUncheckedCreateWithoutUsersInput = {
@@ -634,7 +634,7 @@ export type SectionUncheckedCreateWithoutUsersInput = {
   updated_at?: Date | string
   deleted_at?: Date | string | null
   groups?: Prisma.GroupUncheckedCreateNestedManyWithoutSectionInput
-  users2?: Prisma.UserUncheckedCreateNestedManyWithoutSection2Input
+  managed_section2_users?: Prisma.UserUncheckedCreateNestedManyWithoutManaged_section2Input
 }
 
 export type SectionCreateOrConnectWithoutUsersInput = {
@@ -642,7 +642,7 @@ export type SectionCreateOrConnectWithoutUsersInput = {
   create: Prisma.XOR<Prisma.SectionCreateWithoutUsersInput, Prisma.SectionUncheckedCreateWithoutUsersInput>
 }
 
-export type SectionCreateWithoutUsers2Input = {
+export type SectionCreateWithoutManaged_section2_usersInput = {
   id?: string
   name: string
   has_leader?: boolean
@@ -654,7 +654,7 @@ export type SectionCreateWithoutUsers2Input = {
   users?: Prisma.UserCreateNestedManyWithoutSectionInput
 }
 
-export type SectionUncheckedCreateWithoutUsers2Input = {
+export type SectionUncheckedCreateWithoutManaged_section2_usersInput = {
   id?: string
   name: string
   has_leader?: boolean
@@ -666,9 +666,9 @@ export type SectionUncheckedCreateWithoutUsers2Input = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutSectionInput
 }
 
-export type SectionCreateOrConnectWithoutUsers2Input = {
+export type SectionCreateOrConnectWithoutManaged_section2_usersInput = {
   where: Prisma.SectionWhereUniqueInput
-  create: Prisma.XOR<Prisma.SectionCreateWithoutUsers2Input, Prisma.SectionUncheckedCreateWithoutUsers2Input>
+  create: Prisma.XOR<Prisma.SectionCreateWithoutManaged_section2_usersInput, Prisma.SectionUncheckedCreateWithoutManaged_section2_usersInput>
 }
 
 export type SectionUpsertWithoutUsersInput = {
@@ -691,7 +691,7 @@ export type SectionUpdateWithoutUsersInput = {
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   department?: Prisma.DepartmentUpdateOneRequiredWithoutSectionsNestedInput
   groups?: Prisma.GroupUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUpdateManyWithoutManaged_section2NestedInput
 }
 
 export type SectionUncheckedUpdateWithoutUsersInput = {
@@ -703,21 +703,21 @@ export type SectionUncheckedUpdateWithoutUsersInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   groups?: Prisma.GroupUncheckedUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUncheckedUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUncheckedUpdateManyWithoutManaged_section2NestedInput
 }
 
-export type SectionUpsertWithoutUsers2Input = {
-  update: Prisma.XOR<Prisma.SectionUpdateWithoutUsers2Input, Prisma.SectionUncheckedUpdateWithoutUsers2Input>
-  create: Prisma.XOR<Prisma.SectionCreateWithoutUsers2Input, Prisma.SectionUncheckedCreateWithoutUsers2Input>
+export type SectionUpsertWithoutManaged_section2_usersInput = {
+  update: Prisma.XOR<Prisma.SectionUpdateWithoutManaged_section2_usersInput, Prisma.SectionUncheckedUpdateWithoutManaged_section2_usersInput>
+  create: Prisma.XOR<Prisma.SectionCreateWithoutManaged_section2_usersInput, Prisma.SectionUncheckedCreateWithoutManaged_section2_usersInput>
   where?: Prisma.SectionWhereInput
 }
 
-export type SectionUpdateToOneWithWhereWithoutUsers2Input = {
+export type SectionUpdateToOneWithWhereWithoutManaged_section2_usersInput = {
   where?: Prisma.SectionWhereInput
-  data: Prisma.XOR<Prisma.SectionUpdateWithoutUsers2Input, Prisma.SectionUncheckedUpdateWithoutUsers2Input>
+  data: Prisma.XOR<Prisma.SectionUpdateWithoutManaged_section2_usersInput, Prisma.SectionUncheckedUpdateWithoutManaged_section2_usersInput>
 }
 
-export type SectionUpdateWithoutUsers2Input = {
+export type SectionUpdateWithoutManaged_section2_usersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   has_leader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -729,7 +729,7 @@ export type SectionUpdateWithoutUsers2Input = {
   users?: Prisma.UserUpdateManyWithoutSectionNestedInput
 }
 
-export type SectionUncheckedUpdateWithoutUsers2Input = {
+export type SectionUncheckedUpdateWithoutManaged_section2_usersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   has_leader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -759,7 +759,7 @@ export type SectionUpdateWithoutDepartmentInput = {
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   groups?: Prisma.GroupUpdateManyWithoutSectionNestedInput
   users?: Prisma.UserUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUpdateManyWithoutManaged_section2NestedInput
 }
 
 export type SectionUncheckedUpdateWithoutDepartmentInput = {
@@ -771,7 +771,7 @@ export type SectionUncheckedUpdateWithoutDepartmentInput = {
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   groups?: Prisma.GroupUncheckedUpdateManyWithoutSectionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutSectionNestedInput
-  users2?: Prisma.UserUncheckedUpdateManyWithoutSection2NestedInput
+  managed_section2_users?: Prisma.UserUncheckedUpdateManyWithoutManaged_section2NestedInput
 }
 
 export type SectionUncheckedUpdateManyWithoutDepartmentInput = {
@@ -791,13 +791,13 @@ export type SectionUncheckedUpdateManyWithoutDepartmentInput = {
 export type SectionCountOutputType = {
   groups: number
   users: number
-  users2: number
+  managed_section2_users: number
 }
 
 export type SectionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   groups?: boolean | SectionCountOutputTypeCountGroupsArgs
   users?: boolean | SectionCountOutputTypeCountUsersArgs
-  users2?: boolean | SectionCountOutputTypeCountUsers2Args
+  managed_section2_users?: boolean | SectionCountOutputTypeCountManaged_section2_usersArgs
 }
 
 /**
@@ -827,7 +827,7 @@ export type SectionCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.E
 /**
  * SectionCountOutputType without action
  */
-export type SectionCountOutputTypeCountUsers2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type SectionCountOutputTypeCountManaged_section2_usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserWhereInput
 }
 
@@ -843,7 +843,7 @@ export type SectionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   groups?: boolean | Prisma.Section$groupsArgs<ExtArgs>
   users?: boolean | Prisma.Section$usersArgs<ExtArgs>
-  users2?: boolean | Prisma.Section$users2Args<ExtArgs>
+  managed_section2_users?: boolean | Prisma.Section$managed_section2_usersArgs<ExtArgs>
   _count?: boolean | Prisma.SectionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["section"]>
 
@@ -884,7 +884,7 @@ export type SectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   groups?: boolean | Prisma.Section$groupsArgs<ExtArgs>
   users?: boolean | Prisma.Section$usersArgs<ExtArgs>
-  users2?: boolean | Prisma.Section$users2Args<ExtArgs>
+  managed_section2_users?: boolean | Prisma.Section$managed_section2_usersArgs<ExtArgs>
   _count?: boolean | Prisma.SectionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SectionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -900,7 +900,7 @@ export type $SectionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     department: Prisma.$DepartmentPayload<ExtArgs>
     groups: Prisma.$GroupPayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
-    users2: Prisma.$UserPayload<ExtArgs>[]
+    managed_section2_users: Prisma.$UserPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1313,7 +1313,7 @@ export interface Prisma__SectionClient<T, Null = never, ExtArgs extends runtime.
   department<T extends Prisma.DepartmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DepartmentDefaultArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   groups<T extends Prisma.Section$groupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.Section$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  users2<T extends Prisma.Section$users2Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$users2Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  managed_section2_users<T extends Prisma.Section$managed_section2_usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$managed_section2_usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1799,9 +1799,9 @@ export type Section$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
- * Section.users2
+ * Section.managed_section2_users
  */
-export type Section$users2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Section$managed_section2_usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

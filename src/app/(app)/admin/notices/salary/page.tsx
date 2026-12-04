@@ -41,6 +41,7 @@ export default async function SalaryNoticePage({
         noticeDate={doc?.notice_date ?? ""}
         comment={doc?.comment ?? ""}
         isVisible={doc?.is_visible ?? false}
+        updatedAt={doc?.updated_at.toISOString()}
         employees={employees}
       />
     </div>

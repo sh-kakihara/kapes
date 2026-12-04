@@ -15,7 +15,6 @@ export default async function MyNoticePrintBonusPage({
   const sp = await searchParams;
   const fiscal_year = Number(sp.fiscal_year ?? new Date().getFullYear());
   const season = sp.season ?? "夏期";
-
   const notice = await getMyBonusNotice(fiscal_year, season);
   if (!notice) redirect("/my-notices/bonus");
 
