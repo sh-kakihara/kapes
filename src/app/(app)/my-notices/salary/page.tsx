@@ -117,7 +117,7 @@ export default async function MySalaryNoticePage({
                 rel="noopener noreferrer"
                 className="inline-block px-6 py-2.5 bg-indigo-600 text-white text-sm rounded hover:bg-indigo-700"
               >
-                印刷プレビュー →
+                印刷
               </a>
             </div>
           )}
