@@ -499,7 +499,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
                   <p className="text-xs text-gray-400 mt-0.5">この課長が上長評価を担当する2つ目の課</p>
                 </div>
               )}
-              {!isDirector && groups.length > 0 && (
+              {!isDirector && form.section_id && (
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">グループ</label>
                   <select value={form.group_id} onChange={(e) => setForm({ ...form, group_id: e.target.value })}
