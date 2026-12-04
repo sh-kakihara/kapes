@@ -30,6 +30,9 @@ export default async function RootPage() {
   const sectionHasLeader = dbUser?.section?.has_leader ?? false;
   const canViewEvaluations = dbUser?.can_view_evaluations ?? false;
   const canViewNotices = dbUser?.can_view_notices ?? false;
+  const hasVisibleNotices = canViewNotices
+    ? (await prisma.noticeDocument.count({ where: { is_visible: true } })) > 0
+    : false;
 
   // 1年以内に定年（60歳）または65歳となる社員（社長権限のみ）
   type AgeAlert = { id: string; name: string; employee_number: string | null; birth_date: Date };
@@ -106,7 +109,7 @@ export default async function RootPage() {
     if (!isTrainee && !skipEvaluation && role !== "PRESIDENT") {
       menus.push({ href: "/history", label: "自己評価履歴", description: "過去の自己評価を期間ごとに閲覧する", color: "bg-slate-500 hover:bg-slate-600" });
     }
-    if (canViewNotices) {
+    if (canViewNotices && hasVisibleNotices) {
       menus.push({ href: "/my-notices", label: "通知書", description: "昇給・賞与通知書を閲覧・印刷する", color: "bg-amber-600 hover:bg-amber-700" });
     }
   }
