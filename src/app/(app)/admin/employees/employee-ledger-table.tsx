@@ -42,10 +42,10 @@ const rangeFilter: FilterFn<Row> = (row, columnId, filterValue: [string, string]
   const max = maxStr !== "" ? Number(maxStr) : null;
   if (min == null && max == null) return true;
   const rawStr = String(row.getValue(columnId) ?? "");
-  if (rawStr === "") return true;
+  if (rawStr === "") return false;
   // カンマ・「年」「歳」を除去して数値化
   const val = Number(rawStr.replace(/,/g, "").replace(/[年歳]/g, ""));
-  if (isNaN(val)) return true;
+  if (isNaN(val)) return false;
   if (min != null && val < min) return false;
   if (max != null && val > max) return false;
   return true;
