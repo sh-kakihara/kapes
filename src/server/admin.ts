@@ -28,14 +28,24 @@ export async function getUsers() {
   });
 }
 
+async function resolveGroupId(sectionId: string | undefined, groupId: string | undefined, groupName: string | undefined): Promise<string | null> {
+  if (groupId) return groupId;
+  if (!groupName || !sectionId) return null;
+  const existing = await prisma.group.findFirst({ where: { name: groupName, section_id: sectionId, deleted_at: null } });
+  if (existing) return existing.id;
+  const created = await prisma.group.create({ data: { name: groupName, section_id: sectionId } });
+  return created.id;
+}
+
 export async function createUser(data: {
   employee_number?: string; login_id: string; name: string; password: string;
   role: Role; department_id?: string; section_id?: string;
-  managed_section2_id?: string; group_id?: string;
+  managed_section2_id?: string; group_id?: string; group_name?: string;
   employee_type?: string; hire_date?: string; resign_date?: string;
 }): Promise<{ error?: string }> {
   await requireAdmin();
   const password_hash = await bcrypt.hash(data.password, 10);
+  const groupId = await resolveGroupId(data.section_id, data.group_id, data.group_name);
   try {
     await prisma.user.create({
       data: {
@@ -47,7 +57,7 @@ export async function createUser(data: {
         department_id: data.department_id || null,
         section_id: data.section_id || null,
         managed_section2_id: data.managed_section2_id || null,
-        group_id: data.group_id || null,
+        group_id: groupId,
         employee_type: data.employee_type || null,
         hire_date: data.hire_date ? new Date(data.hire_date) : null,
         resign_date: data.resign_date ? new Date(data.resign_date) : null,
@@ -67,12 +77,13 @@ export async function createUser(data: {
 export async function updateUser(id: string, data: {
   employee_number?: string; name: string; role: Role;
   department_id?: string; section_id?: string;
-  managed_section2_id?: string; group_id?: string;
+  managed_section2_id?: string; group_id?: string; group_name?: string;
   is_active: boolean; password?: string; employee_type?: string;
   can_view_evaluations?: boolean; can_view_notices?: boolean; hire_date?: string; resign_date?: string;
 }) {
   await requireAdmin();
   const password_hash = data.password ? await bcrypt.hash(data.password, 10) : undefined;
+  const groupId = await resolveGroupId(data.section_id, data.group_id, data.group_name);
   await prisma.user.update({
     where: { id },
     data: {
@@ -82,7 +93,7 @@ export async function updateUser(id: string, data: {
       department: data.department_id ? { connect: { id: data.department_id } } : { disconnect: true },
       section: data.section_id ? { connect: { id: data.section_id } } : { disconnect: true },
       managed_section2: data.managed_section2_id ? { connect: { id: data.managed_section2_id } } : { disconnect: true },
-      group: data.group_id ? { connect: { id: data.group_id } } : { disconnect: true },
+      group: groupId ? { connect: { id: groupId } } : { disconnect: true },
       is_active: data.is_active,
       employee_type: data.employee_type || null,
       can_view_evaluations: data.can_view_evaluations ?? false,

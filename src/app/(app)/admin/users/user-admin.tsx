@@ -62,7 +62,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
 
   const [form, setForm] = useState({
     employee_number: "", login_id: "", name: "", password: "", role: "STAFF",
-    department_id: "", section_id: "", managed_section2_id: "", group_id: "", is_active: true, employee_type: "",
+    department_id: "", section_id: "", managed_section2_id: "", group_id: "", group_name: "", is_active: true, employee_type: "",
     can_view_evaluations: false, can_view_notices: false, hire_date: "", resign_date: "",
   });
 
@@ -76,7 +76,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
   const groups = !isManagerOrAbove ? (selectedSection?.groups ?? []) : [];
 
   function openNew() {
-    setForm({ employee_number: "", login_id: "", name: "", password: "", role: "STAFF", department_id: "", section_id: "", managed_section2_id: "", group_id: "", is_active: true, employee_type: "", can_view_evaluations: false, can_view_notices: false, hire_date: "", resign_date: "" });
+    setForm({ employee_number: "", login_id: "", name: "", password: "", role: "STAFF", department_id: "", section_id: "", managed_section2_id: "", group_id: "", group_name: "", is_active: true, employee_type: "", can_view_evaluations: false, can_view_notices: false, hire_date: "", resign_date: "" });
     setFormError("");
     setEditUser(null);
     setShowForm(true);
@@ -90,7 +90,8 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
       department_id: u.department?.id ?? "",
       section_id: u.section?.id ?? "",
       managed_section2_id: u.managed_section2?.id ?? "",
-      group_id: u.group?.id ?? "",
+      group_id: (u.section?.has_leader ?? false) ? (u.group?.id ?? "") : "",
+      group_name: !(u.section?.has_leader ?? false) ? (u.group?.name ?? "") : "",
       is_active: u.is_active,
       employee_type: u.employee_type ?? "",
       can_view_evaluations: u.can_view_evaluations ?? false,
@@ -114,7 +115,8 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
           department_id: form.department_id || undefined,
           section_id: form.section_id || undefined,
           managed_section2_id: form.managed_section2_id || undefined,
-          group_id: form.group_id || undefined,
+          group_id: sectionHasLeader ? form.group_id || undefined : undefined,
+          group_name: !sectionHasLeader ? form.group_name || undefined : undefined,
           is_active: form.is_active,
           password: form.password || undefined,
           employee_type: form.employee_type || undefined,
@@ -133,7 +135,8 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
           department_id: form.department_id || undefined,
           section_id: form.section_id || undefined,
           managed_section2_id: form.managed_section2_id || undefined,
-          group_id: form.group_id || undefined,
+          group_id: sectionHasLeader ? form.group_id || undefined : undefined,
+          group_name: !sectionHasLeader ? form.group_name || undefined : undefined,
           employee_type: form.employee_type || undefined,
           hire_date: form.hire_date || undefined,
           resign_date: form.resign_date || undefined,
@@ -472,7 +475,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">部署</label>
-                <select value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value, section_id: "", group_id: "" })}
+                <select value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value, section_id: "", group_id: "", group_name: "" })}
                   className="w-full border rounded px-3 py-2 text-sm">
                   <option value="">（なし）</option>
                   {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
@@ -481,7 +484,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
               {!isDirector && sections.length > 0 && (
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">課</label>
-                  <select value={form.section_id} onChange={(e) => setForm({ ...form, section_id: e.target.value, group_id: "" })}
+                  <select value={form.section_id} onChange={(e) => setForm({ ...form, section_id: e.target.value, group_id: "", group_name: "" })}
                     className="w-full border rounded px-3 py-2 text-sm">
                     <option value="">（なし）</option>
                     {sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -499,7 +502,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
                   <p className="text-xs text-gray-400 mt-0.5">この課長が上長評価を担当する2つ目の課</p>
                 </div>
               )}
-              {!isDirector && form.section_id && (
+              {!isDirector && form.section_id && sectionHasLeader && (
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">グループ</label>
                   <select value={form.group_id} onChange={(e) => setForm({ ...form, group_id: e.target.value })}
@@ -507,6 +510,15 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
                     <option value="">（なし）</option>
                     {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                   </select>
+                </div>
+              )}
+              {!isDirector && form.section_id && !sectionHasLeader && (
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">グループ</label>
+                  <input type="text" value={form.group_name}
+                    onChange={(e) => setForm({ ...form, group_name: e.target.value })}
+                    placeholder="グループ名（任意）"
+                    className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400" />
                 </div>
               )}
               {editUser && (
