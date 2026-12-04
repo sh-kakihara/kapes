@@ -499,7 +499,7 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
                   <p className="text-xs text-gray-400 mt-0.5">この課長が上長評価を担当する2つ目の課</p>
                 </div>
               )}
-              {!isDirector && sectionHasLeader && groups.length > 0 && (
+              {!isDirector && groups.length > 0 && (
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">グループ</label>
                   <select value={form.group_id} onChange={(e) => setForm({ ...form, group_id: e.target.value })}
@@ -508,9 +508,6 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
                     {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                   </select>
                 </div>
-              )}
-              {!isDirector && form.section_id && !sectionHasLeader && (
-                <p className="text-xs text-gray-400">※ この課はリーダー評価なしのためグループ設定はありません</p>
               )}
               {editUser && (
                 <div className="flex items-center gap-2">
