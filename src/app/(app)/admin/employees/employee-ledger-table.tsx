@@ -382,8 +382,8 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
     faceted("employment_type", "雇用形態", (r) => (rec(r, "employment_type") as string) ?? ""),
     {
       id: "resigned",
-      accessorFn: (r: Row) => r.user.resign_date ? "退職済み" : "",
-      header: "退職済み",
+      accessorFn: (r: Row) => r.user.resign_date ? "退職済み" : "在職中",
+      header: "在職状況",
       filterFn: multiSelectFilter,
       meta: {},
       cell: ({ row }: { row: { original: Row } }) =>
