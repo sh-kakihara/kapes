@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel,
@@ -124,27 +124,68 @@ declare module "@tanstack/react-table" {
 
 // ---------- RangeFilter ----------
 function RangeFilter({ column, title }: { column: import("@tanstack/react-table").Column<Row>; title: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const filter = (column.getFilterValue() as [string, string]) ?? ["", ""];
+  const sortDir = column.getIsSorted();
+  const isFiltered = filter[0] !== "" || filter[1] !== "";
+
+  const handleOutsideClick = useCallback((e: MouseEvent) => {
+    if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [handleOutsideClick]);
+
   return (
-    <div className="px-1 py-0.5">
-      <div className="text-xs font-medium text-gray-600 mb-1 truncate">{title}</div>
-      <div className="flex items-center gap-0.5">
-        <input
-          type="number"
-          value={filter[0]}
-          onChange={(e) => column.setFilterValue([e.target.value, filter[1]])}
-          placeholder="以上"
-          className="w-14 border border-gray-300 rounded px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
-        />
-        <span className="text-xs text-gray-400">〜</span>
-        <input
-          type="number"
-          value={filter[1]}
-          onChange={(e) => column.setFilterValue([filter[0], e.target.value])}
-          placeholder="以下"
-          className="w-14 border border-gray-300 rounded px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
-        />
+    <div ref={ref} className="relative inline-block w-full">
+      <div className={`flex items-center gap-0.5 text-xs font-medium px-1 py-0.5 rounded w-full ${isFiltered ? "text-blue-700 bg-blue-50" : "text-gray-600"}`}>
+        <button onClick={() => column.toggleSorting(sortDir === "asc")} className="flex items-center gap-1 hover:text-blue-700 flex-1 min-w-0">
+          <span className="truncate">{title}</span>
+          <span className="text-gray-400 shrink-0">{sortDir === "asc" ? "▲" : sortDir === "desc" ? "▼" : "⇅"}</span>
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
+          className={`shrink-0 hover:text-blue-700 ${isFiltered ? "text-blue-600" : "text-gray-400"}`}
+          title="範囲フィルター"
+        >
+          {isFiltered ? "▼" : "▽"}
+        </button>
       </div>
+      {open && (
+        <div className="absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-44">
+          <p className="text-xs text-gray-500 mb-2 font-medium">範囲フィルター</p>
+          <div className="flex items-center gap-1 mb-2">
+            <input
+              type="number"
+              value={filter[0]}
+              onChange={(e) => column.setFilterValue([e.target.value, filter[1]])}
+              placeholder="以上"
+              className="w-16 border border-gray-300 rounded px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+            />
+            <span className="text-xs text-gray-400">〜</span>
+            <input
+              type="number"
+              value={filter[1]}
+              onChange={(e) => column.setFilterValue([filter[0], e.target.value])}
+              placeholder="以下"
+              className="w-16 border border-gray-300 rounded px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+            />
+          </div>
+          <div className="flex gap-1.5 pt-1 border-t border-gray-100">
+            {isFiltered && (
+              <button onClick={() => column.setFilterValue(["", ""])} className="flex-1 py-1 text-xs text-blue-600 hover:underline">
+                クリア
+              </button>
+            )}
+            <button onClick={() => setOpen(false)} className="flex-1 py-1 text-xs font-medium border border-gray-300 text-gray-600 rounded hover:bg-gray-50">
+              閉じる
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -460,10 +501,10 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
     faceted("specified_skilled_date","特定技能",        (r) => fmtDate(rec(r, "specified_skilled_date") as string | null)),
     numeric("specified_skilled_years","（特定）年数",  (r) => calcYears(rec(r, "specified_skilled_date") as string | null, refDate)),
     // 前年参照（読み取り専用）
-    faceted("prev_summer_director_eval", "前年夏部長評価", (r) => r.prevYear?.summer_director_eval ?? ""),
+    numeric("prev_summer_director_eval", "前年夏部長評価", (r) => r.prevYear?.summer_director_eval ?? ""),
     faceted("prev_summer_president_eval","前年夏社長評価", (r) => r.prevYear?.summer_president_eval ?? ""),
     numeric("prev_summer_bonus",         "前年夏賞与額",   (r) => r.prevYear?.summer_bonus != null ? fmt(r.prevYear.summer_bonus) : ""),
-    faceted("prev_winter_director_eval", "前年冬部長評価", (r) => r.prevYear?.winter_director_eval ?? ""),
+    numeric("prev_winter_director_eval", "前年冬部長評価", (r) => r.prevYear?.winter_director_eval ?? ""),
     faceted("prev_winter_president_eval","前年冬社長評価", (r) => r.prevYear?.winter_president_eval ?? ""),
     numeric("prev_winter_bonus",         "前年冬賞与額",   (r) => r.prevYear?.winter_bonus != null ? fmt(r.prevYear.winter_bonus) : ""),
     // 今年度
@@ -471,12 +512,12 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
     numeric("curr_base_salary",        "基本給",   (r) => fmt(rec(r, "curr_base_salary") as number)),
     numeric("curr_position_allowance", "役職手当", (r) => fmt(rec(r, "curr_position_allowance") as number)),
     numeric("curr_salary_increase",    "昇給額",   (r) => fmt(rec(r, "curr_salary_increase") as number)),
-    faceted("curr_summer_director_eval", "夏部長評価", (r) => (rec(r, "curr_summer_director_eval") as string) ?? ""),
+    numeric("curr_summer_director_eval", "夏部長評価", (r) => (rec(r, "curr_summer_director_eval") as string) ?? ""),
     faceted("curr_summer_president_eval","夏社長評価", (r) => (rec(r, "curr_summer_president_eval") as string) ?? ""),
     numeric("curr_summer_bonus",         "夏期賞与額", (r) => fmt(rec(r, "curr_summer_bonus") as number)),
     numeric("curr_summer_bonus_add",     "夏期精勤手当", (r) => { const v = rec(r, "curr_summer_bonus_add"); return v != null ? fmt(v as number) : ""; }),
     numeric("curr_summer_payment",       "夏期支給額", (r) => { const v = rec(r, "curr_summer_payment"); return v != null ? fmt(v as number) : ""; }),
-    faceted("curr_winter_director_eval", "冬部長評価", (r) => (rec(r, "curr_winter_director_eval") as string) ?? ""),
+    numeric("curr_winter_director_eval", "冬部長評価", (r) => (rec(r, "curr_winter_director_eval") as string) ?? ""),
     faceted("curr_winter_president_eval","冬社長評価", (r) => (rec(r, "curr_winter_president_eval") as string) ?? ""),
     numeric("curr_winter_bonus",         "冬期賞与額", (r) => fmt(rec(r, "curr_winter_bonus") as number)),
     numeric("curr_winter_bonus_add",     "冬期精勤手当", (r) => { const v = rec(r, "curr_winter_bonus_add"); return v != null ? fmt(v as number) : ""; }),
