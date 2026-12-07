@@ -80,6 +80,7 @@ export default async function RootPage() {
     menus.push({ href: "/president", label: "評価閲覧", description: "全社員の評価を閲覧する", color: "bg-indigo-600 hover:bg-indigo-700" });
     menus.push({ href: "/admin/employees", label: "社員台帳", description: "社員の給与・賞与・評価情報を管理する", color: "bg-teal-600 hover:bg-teal-700" });
     menus.push({ href: "/admin/notices", label: "昇給・賞与通知書", description: "昇給・賞与通知書の設定と印刷", color: "bg-amber-600 hover:bg-amber-700" });
+    menus.push({ href: "/admin/attendance", label: "精勤手当・支給額設定", description: "期ごとの出勤情報・精勤手当・欠勤控除の管理", color: "bg-slate-600 hover:bg-slate-700" });
   } else if (!isTrainee && !skipEvaluation) {
     menus.push({ href: "/evaluation", label: "自己評価", description: "自分の評価を入力・提出する", color: "bg-blue-600 hover:bg-blue-700" });
   }
