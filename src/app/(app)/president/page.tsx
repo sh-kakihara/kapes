@@ -84,6 +84,9 @@ export default async function PresidentPage({
       <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <h2 className="text-xl font-bold text-gray-800">評価閲覧画面</h2>
+          <Link href="/admin/attendance" className="text-xs text-blue-600 hover:underline">
+            精勤手当・支給額設定
+          </Link>
         </div>
         <PeriodSelector
           periods={periods.map((p) => ({ id: p.id, name: p.name, is_active: p.is_active }))}
