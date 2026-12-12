@@ -7,7 +7,7 @@ import {
   flexRender, type ColumnDef, type SortingState, type ColumnFiltersState,
   type FilterFn,
 } from "@tanstack/react-table";
-import { createUser, updateUser, deleteUser, importUsersFromCsv, bulkSetCanViewNotices } from "@/server/admin";
+import { createUser, updateUser, deleteUser, importUsersFromCsv, bulkSetCanViewNotices, impersonateUser } from "@/server/admin";
 import { ROLE_LABELS } from "@/lib/constants";
 import { downloadCsv } from "@/lib/csv-utils";
 import { FacetedFilter, NONE_SELECTED } from "@/components/faceted-filter";
@@ -262,6 +262,15 @@ export default function UserAdmin({ users, departments }: { users: User[]; depar
         <div className="flex gap-2">
           <button onClick={() => openEdit(row.original)} className="text-xs text-blue-600 hover:underline">編集</button>
           <button onClick={() => handleDelete(row.original)} className="text-xs text-red-500 hover:underline">削除</button>
+          <button
+            onClick={async () => {
+              if (!confirm(`「${row.original.name}」としてログインしますか？\n（現在の管理者セッションは終了します）`)) return;
+              await impersonateUser(row.original.id);
+            }}
+            className="text-xs text-purple-600 hover:underline"
+          >
+            確認ログイン
+          </button>
         </div>
       ),
     },

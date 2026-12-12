@@ -4,7 +4,8 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
-import { forbidden } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import type { Role } from "@/generated/prisma/enums";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -514,4 +515,44 @@ export async function resetPeriodEvaluations(periodId: string) {
   }
 
   revalidatePath("/admin/periods");
+}
+
+export async function impersonateUser(userId: string) {
+  await requireAdmin();
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId, deleted_at: null },
+    select: { id: true, name: true, role: true, login_id: true, is_first_login: true, employee_number: true },
+  });
+  if (!user) throw new Error("ユーザーが見つかりません");
+
+  const { encode } = await import("next-auth/jwt");
+  const isProduction = process.env.NODE_ENV === "production";
+  const cookieName = isProduction ? "__Secure-authjs.session-token" : "authjs.session-token";
+
+  const token = await encode({
+    token: {
+      sub: user.id,
+      id: user.id,
+      name: user.name,
+      role: user.role,
+      login_id: user.login_id,
+      is_first_login: user.is_first_login,
+      employee_number: user.employee_number,
+    },
+    secret: process.env.AUTH_SECRET!,
+    salt: cookieName,
+    maxAge: 60 * 60 * 8,
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.set(cookieName, token, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    maxAge: 60 * 60 * 8,
+    path: "/",
+  });
+
+  redirect("/");
 }
