@@ -176,12 +176,19 @@ async function buildEmpInfoMap(
   return map;
 }
 
+/** 期間名を数値キーに変換（大きいほど新しい）: 年度×2 + 夏期1/冬期2 */
+function periodSortKey(name: string): number {
+  const m = name.match(/^(\d+)年度(夏期|冬期)$/);
+  if (!m) return 0;
+  return parseInt(m[1]) * 2 + (m[2] === "夏期" ? 1 : 2);
+}
+
 export async function getAttendancePeriods(): Promise<AttendancePeriodRow[]> {
   await requireAdmin();
-  return prisma.attendancePeriod.findMany({
-    orderBy: { name: "desc" },
+  const rows = await prisma.attendancePeriod.findMany({
     select: { id: true, name: true },
   });
+  return rows.sort((a, b) => periodSortKey(b.name) - periodSortKey(a.name));
 }
 
 export async function createAttendancePeriod(name: string): Promise<{ ok: boolean; error?: string }> {

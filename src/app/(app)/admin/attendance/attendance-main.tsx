@@ -145,6 +145,12 @@ function ColFilter({
     </div>
   );
 }
+function periodSortKey(name: string): number {
+  const m = name.match(/^(\d+)年度(夏期|冬期)$/);
+  if (!m) return 0;
+  return parseInt(m[1]) * 2 + (m[2] === "夏期" ? 1 : 2);
+}
+
 import { calcBonus, calcPayment } from "@/lib/attendance-calc";
 import {
   createAttendancePeriod,
@@ -647,7 +653,10 @@ export default function AttendanceMain({ initialPeriods }: Props) {
     <div>
       {/* タブ行 */}
       <div className="flex items-center gap-2 border-b border-gray-200 mb-6 flex-wrap">
-        {[...periods].sort((a, b) => a.name.localeCompare(b.name, "ja")).map((p) => (
+        {[...periods].sort((a, b) => {
+          const ka = periodSortKey(a.name), kb = periodSortKey(b.name);
+          return ka !== 0 || kb !== 0 ? ka - kb : a.name.localeCompare(b.name, "ja");
+        }).map((p) => (
           <button key={p.id} onClick={() => selectTab(p.id)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
               activePeriodId === p.id ? "border-blue-600 text-blue-600" : "border-transparent text-gray-600 hover:text-gray-900"
