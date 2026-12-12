@@ -750,8 +750,26 @@ export default function AttendanceMain({ initialPeriods }: Props) {
                         <ColFilter label={label} colKey={key} sortState={sortState} filters={filters} isNumeric={numeric} onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align={align} />
                       </th>
                     ))}
-                    <th className="px-3 py-2 font-medium text-orange-700 whitespace-nowrap border-r border-gray-200 bg-orange-50 text-center">
-                      <ColFilter label="控除免除" colKey="deduction_exempt" isBoolean sortState={sortState} filters={filters} onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align="left" />
+                    <th className="px-3 py-2 font-medium text-orange-700 whitespace-nowrap border-r border-gray-200 bg-orange-50">
+                      <div className="flex items-center gap-0.5 justify-center">
+                        <span>控除免除</span>
+                        <button
+                          onClick={() => toggleSort("deduction_exempt")}
+                          className="text-xs text-gray-400 hover:text-blue-600 px-0.5"
+                          title="並び替え"
+                        >
+                          {sortState?.col === "deduction_exempt" ? (sortState.dir === "asc" ? "▲" : "▼") : "⇅"}
+                        </button>
+                        <select
+                          value={(filters["deduction_exempt"] as string) ?? ""}
+                          onChange={(e) => handleFilter("deduction_exempt", e.target.value)}
+                          className={`text-xs border rounded px-1 py-0.5 ${filters["deduction_exempt"] ? "border-blue-400 text-blue-600 font-medium" : "border-gray-300 text-gray-500"}`}
+                        >
+                          <option value="">すべて</option>
+                          <option value="true">免除あり</option>
+                          <option value="false">免除なし</option>
+                        </select>
+                      </div>
                     </th>
                     <th className="px-3 py-2 text-right font-medium text-blue-700 whitespace-nowrap border-r border-gray-200 bg-slate-100">
                       <ColFilter label="精勤手当" colKey="_liveBonus" sortState={sortState} filters={filters} isNumeric onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align="right" />
