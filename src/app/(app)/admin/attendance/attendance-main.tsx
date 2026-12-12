@@ -40,7 +40,9 @@ function ColFilter({
   align?: "left" | "right";
 }) {
   const [open, setOpen] = useState(false);
+  const [popupPos, setPopupPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -54,6 +56,14 @@ function ColFilter({
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 50);
   }, [open]);
+
+  function handleOpenToggle() {
+    if (!open && triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setPopupPos({ top: rect.bottom + 4, left: rect.left });
+    }
+    setOpen((v) => !v);
+  }
 
   const sortDir = sortState?.col === colKey ? sortState.dir : null;
   const fv = filters[colKey];
@@ -84,14 +94,18 @@ function ColFilter({
       </button>
       <div className="relative shrink-0">
         <button
-          onClick={() => setOpen((v) => !v)}
+          ref={triggerRef}
+          onClick={handleOpenToggle}
           className={`text-xs px-0.5 hover:text-blue-600 ${isFiltered ? "text-blue-600 font-bold" : "text-gray-400"}`}
           title="フィルター"
         >
           ▽
         </button>
         {open && (
-          <div className="absolute z-50 top-full mt-1 left-0 bg-white border border-gray-200 rounded shadow-lg p-3 min-w-[180px]">
+          <div
+            style={{ position: "fixed", top: popupPos.top, left: popupPos.left, zIndex: 9999 }}
+            className="bg-white border border-gray-200 rounded shadow-lg p-3 min-w-[180px]"
+          >
             {isBoolean ? (
               <div className="space-y-1">
                 {([["", "すべて"], ["true", "免除あり"], ["false", "免除なし"]] as [string, string][]).map(([val, text]) => (
@@ -750,26 +764,8 @@ export default function AttendanceMain({ initialPeriods }: Props) {
                         <ColFilter label={label} colKey={key} sortState={sortState} filters={filters} isNumeric={numeric} onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align={align} />
                       </th>
                     ))}
-                    <th className="px-3 py-2 font-medium text-orange-700 whitespace-nowrap border-r border-gray-200 bg-orange-50">
-                      <div className="flex items-center gap-0.5 justify-center">
-                        <span>控除免除</span>
-                        <button
-                          onClick={() => toggleSort("deduction_exempt")}
-                          className="text-xs text-gray-400 hover:text-blue-600 px-0.5"
-                          title="並び替え"
-                        >
-                          {sortState?.col === "deduction_exempt" ? (sortState.dir === "asc" ? "▲" : "▼") : "⇅"}
-                        </button>
-                        <select
-                          value={(filters["deduction_exempt"] as string) ?? ""}
-                          onChange={(e) => handleFilter("deduction_exempt", e.target.value)}
-                          className={`text-xs border rounded px-1 py-0.5 ${filters["deduction_exempt"] ? "border-blue-400 text-blue-600 font-medium" : "border-gray-300 text-gray-500"}`}
-                        >
-                          <option value="">すべて</option>
-                          <option value="true">免除あり</option>
-                          <option value="false">免除なし</option>
-                        </select>
-                      </div>
+                    <th className="px-3 py-2 font-medium text-orange-700 whitespace-nowrap border-r border-gray-200 bg-orange-50 text-center">
+                      <ColFilter label="控除免除" colKey="deduction_exempt" isBoolean sortState={sortState} filters={filters} onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align="left" />
                     </th>
                     <th className="px-3 py-2 text-right font-medium text-blue-700 whitespace-nowrap border-r border-gray-200 bg-slate-100">
                       <ColFilter label="精勤手当" colKey="_liveBonus" sortState={sortState} filters={filters} isNumeric onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align="right" />
