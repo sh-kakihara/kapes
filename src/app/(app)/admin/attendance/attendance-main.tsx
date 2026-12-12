@@ -373,9 +373,11 @@ type Props = { initialPeriods: AttendancePeriodRow[] };
 
 export default function AttendanceMain({ initialPeriods }: Props) {
   const [periods] = useState<AttendancePeriodRow[]>(initialPeriods);
-  const [activePeriodId, setActivePeriodId] = useState<string | null>(
-    initialPeriods.length > 0 ? initialPeriods[0].id : null
-  );
+  const [activePeriodId, setActivePeriodId] = useState<string | null>(() => {
+    if (initialPeriods.length === 0) return null;
+    const sorted = [...initialPeriods].sort((a, b) => periodSortKey(b.name) - periodSortKey(a.name));
+    return sorted[0].id;
+  });
   const [records, setRecords] = useState<AttendanceRecordRow[]>([]);
   const [loadedPeriodId, setLoadedPeriodId] = useState<string | null>(null);
 
