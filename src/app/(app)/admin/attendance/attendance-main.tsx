@@ -22,6 +22,7 @@ function ColFilter({
   sortState,
   filters,
   isNumeric = false,
+  isBoolean = false,
   onToggleSort,
   onFilter,
   onNumericFilter,
@@ -32,6 +33,7 @@ function ColFilter({
   sortState: { col: string; dir: "asc" | "desc" } | null;
   filters: Record<string, FilterValue>;
   isNumeric?: boolean;
+  isBoolean?: boolean;
   onToggleSort: (col: string) => void;
   onFilter: (col: string, val: string) => void;
   onNumericFilter: (col: string, field: keyof NumericFilter, val: string) => void;
@@ -90,7 +92,19 @@ function ColFilter({
         </button>
         {open && (
           <div className="absolute z-50 top-full mt-1 left-0 bg-white border border-gray-200 rounded shadow-lg p-3 min-w-[180px]">
-            {isNumeric ? (
+            {isBoolean ? (
+              <div className="space-y-1">
+                {([["", "すべて"], ["true", "免除あり"], ["false", "免除なし"]] as [string, string][]).map(([val, text]) => (
+                  <button
+                    key={val}
+                    onClick={() => { onFilter(colKey, val); setOpen(false); }}
+                    className={`w-full text-left text-xs px-2 py-1.5 rounded hover:bg-blue-50 ${(fv ?? "") === val ? "bg-blue-100 text-blue-700 font-medium" : "text-gray-700"}`}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            ) : isNumeric ? (
               <div className="space-y-1.5">
                 {([ ["min", "以上"], ["max", "以下"], ["eq", "と同じ"], ["ne", "以外"] ] as [keyof NumericFilter, string][]).map(([field, label], i) => (
                   <div key={field} className="flex items-center gap-1.5">
@@ -595,7 +609,10 @@ export default function AttendanceMain({ initialPeriods }: Props) {
   const displayed = useMemo(() => {
     let result = [...displayRecords];
     for (const [col, fv] of Object.entries(filters)) {
-      if (NUMERIC_COLS.has(col)) {
+      if (col === "deduction_exempt") {
+        if (fv === "true") result = result.filter((r) => r.deduction_exempt === true);
+        else if (fv === "false") result = result.filter((r) => r.deduction_exempt === false);
+      } else if (NUMERIC_COLS.has(col)) {
         if (!isNumericFilterActive(fv)) continue;
         const nf = isNumericFilter(fv) ? fv : { min: "", max: "", eq: "", ne: "" };
         result = result.filter((r) => {
@@ -722,7 +739,9 @@ export default function AttendanceMain({ initialPeriods }: Props) {
                         <ColFilter label={label} colKey={key} sortState={sortState} filters={filters} isNumeric={numeric} onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align={align} />
                       </th>
                     ))}
-                    <th className="px-3 py-2 font-medium text-orange-700 whitespace-nowrap border-r border-gray-200 bg-orange-50 text-center">控除免除</th>
+                    <th className="px-3 py-2 font-medium text-orange-700 whitespace-nowrap border-r border-gray-200 bg-orange-50 text-center">
+                      <ColFilter label="控除免除" colKey="deduction_exempt" isBoolean sortState={sortState} filters={filters} onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align="left" />
+                    </th>
                     <th className="px-3 py-2 text-right font-medium text-blue-700 whitespace-nowrap border-r border-gray-200 bg-slate-100">
                       <ColFilter label="精勤手当" colKey="_liveBonus" sortState={sortState} filters={filters} isNumeric onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align="right" />
                     </th>
