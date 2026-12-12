@@ -161,6 +161,7 @@ type EditState = {
   legal_holiday_hours: string;
   bonus_eligible: boolean;
   bonus_override: string;
+  deduction_exempt: boolean;
   notes: string;
   _employee_bonus: number | null;
   _employee_position_allowance: number | null;
@@ -198,14 +199,14 @@ function previewBaseAmount(edit: EditState): number {
 
 function previewPayment(edit: EditState): number {
   const base = previewBaseAmount(edit);
-  // 精勤手当を手動設定した場合は欠勤・遅早による減額をスキップ
   const bonusOverrideSet = parseNum(edit.bonus_override) !== null;
+  const applyDeduction = edit.bonus_eligible && !bonusOverrideSet && !edit.deduction_exempt;
   return calcPayment(
-    edit.bonus_eligible && !bonusOverrideSet,
+    applyDeduction,
     base || null,
     edit._employee_position_allowance,
-    parseNum(edit.absent_days),
-    parseNum(edit.late_early_hours)
+    applyDeduction ? parseNum(edit.absent_days) : null,
+    applyDeduction ? parseNum(edit.late_early_hours) : null
   ) ?? 0;
 }
 
@@ -281,6 +282,22 @@ function EditModal({
               )}
             </div>
           ))}
+        </div>
+
+        {/* 控除免除チェックボックス */}
+        <div className="px-6 pb-3">
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={editState.deduction_exempt}
+              onChange={(e) => onChange("deduction_exempt", e.target.checked)}
+              className="w-4 h-4 accent-orange-500"
+            />
+            <span className="text-sm font-medium text-orange-700">控除免除（病気療養・育休・産休等）</span>
+          </label>
+          {editState.deduction_exempt && (
+            <p className="text-xs text-orange-500 mt-1 ml-6">欠勤・遅早による減額をスキップします</p>
+          )}
         </div>
 
         {/* 精勤手当手動上書き */}
@@ -401,6 +418,7 @@ export default function AttendanceMain({ initialPeriods }: Props) {
       legal_holiday_hours:  fmt(row.legal_holiday_hours),
       bonus_eligible:       row.bonus_eligible,
       bonus_override:       row.bonus_override != null ? String(row.bonus_override) : "",
+      deduction_exempt:     row.deduction_exempt,
       notes:                row.notes ?? "",
       _employee_bonus:             row.employee_bonus,
       _employee_position_allowance: row.employee_position_allowance,
@@ -456,6 +474,7 @@ export default function AttendanceMain({ initialPeriods }: Props) {
         legal_holiday_hours:  editState.legal_holiday_hours,
         bonus_eligible:       editState.bonus_eligible,
         bonus_override:       editState.bonus_override,
+        deduction_exempt:     editState.deduction_exempt,
         notes:                editState.notes,
       });
       if (activePeriodId) {
@@ -703,6 +722,7 @@ export default function AttendanceMain({ initialPeriods }: Props) {
                         <ColFilter label={label} colKey={key} sortState={sortState} filters={filters} isNumeric={numeric} onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align={align} />
                       </th>
                     ))}
+                    <th className="px-3 py-2 font-medium text-orange-700 whitespace-nowrap border-r border-gray-200 bg-orange-50 text-center">控除免除</th>
                     <th className="px-3 py-2 text-right font-medium text-blue-700 whitespace-nowrap border-r border-gray-200 bg-slate-100">
                       <ColFilter label="精勤手当" colKey="_liveBonus" sortState={sortState} filters={filters} isNumeric onToggleSort={toggleSort} onFilter={handleFilter} onNumericFilter={handleNumericFilter} align="right" />
                     </th>
@@ -716,8 +736,8 @@ export default function AttendanceMain({ initialPeriods }: Props) {
                   {displayed.map((r) => {
                     const liveBonus = r.bonus_override != null ? r.bonus_override : calcBonus(r.bonus_eligible, r.paid_leave_days, r.absent_days, r.late_early_hours);
                     const liveBase  = (r.employee_bonus ?? 0) + liveBonus;
-                    // 精勤手当を手動設定した場合は欠勤・遅早による減額をスキップ
-                    const livePayment = calcPayment(r.bonus_eligible && r.bonus_override == null, liveBase || null, r.employee_position_allowance, r.absent_days, r.late_early_hours) ?? 0;
+                    const applyDeduction = r.bonus_eligible && r.bonus_override == null && !r.deduction_exempt;
+                    const livePayment = calcPayment(applyDeduction, liveBase || null, r.employee_position_allowance, applyDeduction ? r.absent_days : null, applyDeduction ? r.late_early_hours : null) ?? 0;
 
                     return (
                       <tr key={r.id} className="hover:bg-blue-50 group">
@@ -734,6 +754,11 @@ export default function AttendanceMain({ initialPeriods }: Props) {
                         <td className="px-3 py-1.5 border-r border-gray-100 text-right whitespace-nowrap">{fmt(r.holiday_hours)}</td>
                         <td className="px-3 py-1.5 border-r border-gray-100 text-right whitespace-nowrap">{fmt(r.legal_holiday_hours)}</td>
                         <td className="px-3 py-1.5 border-r border-gray-100 whitespace-nowrap text-gray-600">{r.notes ?? ""}</td>
+                        <td className="px-3 py-1.5 border-r border-gray-100 text-center whitespace-nowrap bg-orange-50">
+                          {r.deduction_exempt && (
+                            <span className="inline-block text-xs bg-orange-100 text-orange-700 border border-orange-300 rounded px-1.5 py-0.5 font-medium">免除</span>
+                          )}
+                        </td>
                         <td className="px-3 py-1.5 border-r border-gray-100 text-right whitespace-nowrap font-medium text-blue-700 bg-slate-50">
                           {liveBonus.toLocaleString()}円
                         </td>

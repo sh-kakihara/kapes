@@ -77,6 +77,7 @@ export type AttendanceRecordMinAggregateOutputType = {
   position_allowance: runtime.Decimal | null
   payment_amount: runtime.Decimal | null
   bonus_override: runtime.Decimal | null
+  deduction_exempt: boolean | null
   notes: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -103,6 +104,7 @@ export type AttendanceRecordMaxAggregateOutputType = {
   position_allowance: runtime.Decimal | null
   payment_amount: runtime.Decimal | null
   bonus_override: runtime.Decimal | null
+  deduction_exempt: boolean | null
   notes: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -129,6 +131,7 @@ export type AttendanceRecordCountAggregateOutputType = {
   position_allowance: number
   payment_amount: number
   bonus_override: number
+  deduction_exempt: number
   notes: number
   created_at: number
   updated_at: number
@@ -189,6 +192,7 @@ export type AttendanceRecordMinAggregateInputType = {
   position_allowance?: true
   payment_amount?: true
   bonus_override?: true
+  deduction_exempt?: true
   notes?: true
   created_at?: true
   updated_at?: true
@@ -215,6 +219,7 @@ export type AttendanceRecordMaxAggregateInputType = {
   position_allowance?: true
   payment_amount?: true
   bonus_override?: true
+  deduction_exempt?: true
   notes?: true
   created_at?: true
   updated_at?: true
@@ -241,6 +246,7 @@ export type AttendanceRecordCountAggregateInputType = {
   position_allowance?: true
   payment_amount?: true
   bonus_override?: true
+  deduction_exempt?: true
   notes?: true
   created_at?: true
   updated_at?: true
@@ -354,6 +360,7 @@ export type AttendanceRecordGroupByOutputType = {
   position_allowance: runtime.Decimal | null
   payment_amount: runtime.Decimal | null
   bonus_override: runtime.Decimal | null
+  deduction_exempt: boolean
   notes: string | null
   created_at: Date
   updated_at: Date
@@ -403,6 +410,7 @@ export type AttendanceRecordWhereInput = {
   position_allowance?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFilter<"AttendanceRecord"> | boolean
   notes?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   created_at?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
@@ -430,6 +438,7 @@ export type AttendanceRecordOrderByWithRelationInput = {
   position_allowance?: Prisma.SortOrderInput | Prisma.SortOrder
   payment_amount?: Prisma.SortOrderInput | Prisma.SortOrder
   bonus_override?: Prisma.SortOrderInput | Prisma.SortOrder
+  deduction_exempt?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -461,6 +470,7 @@ export type AttendanceRecordWhereUniqueInput = Prisma.AtLeast<{
   position_allowance?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFilter<"AttendanceRecord"> | boolean
   notes?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   created_at?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
@@ -488,6 +498,7 @@ export type AttendanceRecordOrderByWithAggregationInput = {
   position_allowance?: Prisma.SortOrderInput | Prisma.SortOrder
   payment_amount?: Prisma.SortOrderInput | Prisma.SortOrder
   bonus_override?: Prisma.SortOrderInput | Prisma.SortOrder
+  deduction_exempt?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -522,6 +533,7 @@ export type AttendanceRecordScalarWhereWithAggregatesInput = {
   position_allowance?: Prisma.DecimalNullableWithAggregatesFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.DecimalNullableWithAggregatesFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.DecimalNullableWithAggregatesFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolWithAggregatesFilter<"AttendanceRecord"> | boolean
   notes?: Prisma.StringNullableWithAggregatesFilter<"AttendanceRecord"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"AttendanceRecord"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"AttendanceRecord"> | Date | string
@@ -547,6 +559,7 @@ export type AttendanceRecordCreateInput = {
   position_allowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: boolean
   notes?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -574,6 +587,7 @@ export type AttendanceRecordUncheckedCreateInput = {
   position_allowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: boolean
   notes?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -599,6 +613,7 @@ export type AttendanceRecordUpdateInput = {
   position_allowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -626,6 +641,7 @@ export type AttendanceRecordUncheckedUpdateInput = {
   position_allowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -652,6 +668,7 @@ export type AttendanceRecordCreateManyInput = {
   position_allowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: boolean
   notes?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -677,6 +694,7 @@ export type AttendanceRecordUpdateManyMutationInput = {
   position_allowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -703,6 +721,7 @@ export type AttendanceRecordUncheckedUpdateManyInput = {
   position_allowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -744,6 +763,7 @@ export type AttendanceRecordCountOrderByAggregateInput = {
   position_allowance?: Prisma.SortOrder
   payment_amount?: Prisma.SortOrder
   bonus_override?: Prisma.SortOrder
+  deduction_exempt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -786,6 +806,7 @@ export type AttendanceRecordMaxOrderByAggregateInput = {
   position_allowance?: Prisma.SortOrder
   payment_amount?: Prisma.SortOrder
   bonus_override?: Prisma.SortOrder
+  deduction_exempt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -812,6 +833,7 @@ export type AttendanceRecordMinOrderByAggregateInput = {
   position_allowance?: Prisma.SortOrder
   payment_amount?: Prisma.SortOrder
   bonus_override?: Prisma.SortOrder
+  deduction_exempt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -903,6 +925,7 @@ export type AttendanceRecordCreateWithoutPeriodInput = {
   position_allowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: boolean
   notes?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -928,6 +951,7 @@ export type AttendanceRecordUncheckedCreateWithoutPeriodInput = {
   position_allowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: boolean
   notes?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -983,6 +1007,7 @@ export type AttendanceRecordScalarWhereInput = {
   position_allowance?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.DecimalNullableFilter<"AttendanceRecord"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFilter<"AttendanceRecord"> | boolean
   notes?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   created_at?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
@@ -1008,6 +1033,7 @@ export type AttendanceRecordCreateManyPeriodInput = {
   position_allowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: boolean
   notes?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -1033,6 +1059,7 @@ export type AttendanceRecordUpdateWithoutPeriodInput = {
   position_allowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1058,6 +1085,7 @@ export type AttendanceRecordUncheckedUpdateWithoutPeriodInput = {
   position_allowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1083,6 +1111,7 @@ export type AttendanceRecordUncheckedUpdateManyWithoutPeriodInput = {
   position_allowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   payment_amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   bonus_override?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deduction_exempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1111,6 +1140,7 @@ export type AttendanceRecordSelect<ExtArgs extends runtime.Types.Extensions.Inte
   position_allowance?: boolean
   payment_amount?: boolean
   bonus_override?: boolean
+  deduction_exempt?: boolean
   notes?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1138,6 +1168,7 @@ export type AttendanceRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   position_allowance?: boolean
   payment_amount?: boolean
   bonus_override?: boolean
+  deduction_exempt?: boolean
   notes?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1165,6 +1196,7 @@ export type AttendanceRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   position_allowance?: boolean
   payment_amount?: boolean
   bonus_override?: boolean
+  deduction_exempt?: boolean
   notes?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1192,6 +1224,7 @@ export type AttendanceRecordSelectScalar = {
   position_allowance?: boolean
   payment_amount?: boolean
   bonus_override?: boolean
+  deduction_exempt?: boolean
   notes?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1199,7 +1232,7 @@ export type AttendanceRecordSelectScalar = {
   updated_by?: boolean
 }
 
-export type AttendanceRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "period_id" | "employee_number" | "name" | "work_days" | "paid_leave_days" | "absent_days" | "late_early_hours" | "overtime_hours" | "night_overtime_hours" | "holiday_hours" | "legal_holiday_hours" | "bonus_eligible" | "bonus_amount" | "base_salary" | "position_allowance" | "payment_amount" | "bonus_override" | "notes" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["attendanceRecord"]>
+export type AttendanceRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "period_id" | "employee_number" | "name" | "work_days" | "paid_leave_days" | "absent_days" | "late_early_hours" | "overtime_hours" | "night_overtime_hours" | "holiday_hours" | "legal_holiday_hours" | "bonus_eligible" | "bonus_amount" | "base_salary" | "position_allowance" | "payment_amount" | "bonus_override" | "deduction_exempt" | "notes" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["attendanceRecord"]>
 export type AttendanceRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   period?: boolean | Prisma.AttendancePeriodDefaultArgs<ExtArgs>
 }
@@ -1282,6 +1315,10 @@ export type $AttendanceRecordPayload<ExtArgs extends runtime.Types.Extensions.In
      * 精勤手当手動上書き（設定時は自動計算を無視）
      */
     bonus_override: runtime.Decimal | null
+    /**
+     * 控除免除フラグ（病気療養・育休・産休等）
+     */
+    deduction_exempt: boolean
     /**
      * 備考
      */
@@ -1732,6 +1769,7 @@ export interface AttendanceRecordFieldRefs {
   readonly position_allowance: Prisma.FieldRef<"AttendanceRecord", 'Decimal'>
   readonly payment_amount: Prisma.FieldRef<"AttendanceRecord", 'Decimal'>
   readonly bonus_override: Prisma.FieldRef<"AttendanceRecord", 'Decimal'>
+  readonly deduction_exempt: Prisma.FieldRef<"AttendanceRecord", 'Boolean'>
   readonly notes: Prisma.FieldRef<"AttendanceRecord", 'String'>
   readonly created_at: Prisma.FieldRef<"AttendanceRecord", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"AttendanceRecord", 'DateTime'>

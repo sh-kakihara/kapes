@@ -37,6 +37,7 @@ export type AttendanceRecordRow = {
   bonus_eligible: boolean;
   bonus_amount: number | null;
   bonus_override: number | null;
+  deduction_exempt: boolean;
   /** 夏/冬期賞与額（EmployeeRecordから） */
   employee_bonus: number | null;
   /** 役職手当（EmployeeRecordから） */
@@ -56,7 +57,7 @@ function mapRow(r: {
   overtime_hours: Prisma.Decimal | null; night_overtime_hours: Prisma.Decimal | null;
   holiday_hours: Prisma.Decimal | null; legal_holiday_hours: Prisma.Decimal | null;
   bonus_eligible: boolean; bonus_amount: Prisma.Decimal | null; bonus_override: Prisma.Decimal | null;
-  payment_amount: Prisma.Decimal | null; notes: string | null;
+  deduction_exempt: boolean; payment_amount: Prisma.Decimal | null; notes: string | null;
 }, empInfo?: { employee_bonus: number | null; employee_position_allowance: number | null; department?: string | null; section?: string | null; employment_type?: string | null; hire_date?: Date | null }): AttendanceRecordRow {
   const bonusAmt = r.bonus_amount != null ? Number(r.bonus_amount) : null;
   const bonusOverride = r.bonus_override != null ? Number(r.bonus_override) : null;
@@ -86,6 +87,7 @@ function mapRow(r: {
     bonus_eligible: bonusEligible,
     bonus_amount: bonusAmt,
     bonus_override: bonusOverride,
+    deduction_exempt: r.deduction_exempt,
     employee_bonus: empBonus,
     employee_position_allowance: empPos,
     base_amount: baseAmount,
@@ -263,6 +265,7 @@ export async function updateAttendanceRecord(
     legal_holiday_hours?: string;
     bonus_eligible?: boolean;
     bonus_override?: string;
+    deduction_exempt?: boolean;
     notes?: string;
   }
 ): Promise<{ ok: boolean }> {
@@ -316,9 +319,16 @@ export async function updateAttendanceRecord(
     }
   }
 
-  // 精勤手当を手動設定した場合は欠勤・遅早による減額をスキップ
-  const paymentEligible = eligible && overrideVal === undefined;
-  const payment = calcPayment(paymentEligible, baseAmount, empPositionAllowance, num(data.absent_days), num(data.late_early_hours));
+  // 控除免除（病気療養・育休・産休等）または精勤手当手動設定の場合は欠勤・遅早による減額をスキップ
+  const exempt = data.deduction_exempt ?? false;
+  const paymentEligible = eligible && overrideVal === undefined && !exempt;
+  const payment = calcPayment(
+    paymentEligible,
+    baseAmount,
+    empPositionAllowance,
+    paymentEligible ? num(data.absent_days) : null,
+    paymentEligible ? num(data.late_early_hours) : null
+  );
 
   await prisma.attendanceRecord.update({
     where: { id },
@@ -334,6 +344,7 @@ export async function updateAttendanceRecord(
       bonus_eligible: eligible,
       bonus_amount: new Prisma.Decimal(bonus),
       bonus_override: overrideVal !== undefined ? (overrideVal !== null ? new Prisma.Decimal(overrideVal) : null) : undefined,
+      deduction_exempt: data.deduction_exempt !== undefined ? data.deduction_exempt : undefined,
       payment_amount: payment != null ? new Prisma.Decimal(payment) : null,
       notes: data.notes !== undefined ? (data.notes.trim() || null) : undefined,
       updated_by: me.id,
