@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState, useRef, useTransition, useEffect, useMemo, useCallback } from "react";
+import { createPortal } from "react-dom";
 
 // ---------- ColFilter ----------
 type NumericFilter = { min: string; max: string; eq: string; ne: string };
@@ -42,12 +43,17 @@ function ColFilter({
   const [open, setOpen] = useState(false);
   const [popupPos, setPopupPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const ref = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (!ref.current?.contains(t) && !popupRef.current?.contains(t)) setOpen(false);
     }
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
@@ -60,7 +66,10 @@ function ColFilter({
   function handleOpenToggle() {
     if (!open && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
-      setPopupPos({ top: rect.bottom + 4, left: rect.left });
+      const viewH = window.innerHeight;
+      const popH = isBoolean ? 110 : isNumeric ? 190 : 60;
+      const top = rect.bottom + popH > viewH ? rect.top - popH - 4 : rect.bottom + 4;
+      setPopupPos({ top, left: rect.left });
     }
     setOpen((v) => !v);
   }
@@ -82,6 +91,62 @@ function ColFilter({
     setOpen(false);
   }
 
+  const popup = open && mounted ? (
+    <div
+      ref={popupRef}
+      style={{ position: "fixed", top: popupPos.top, left: popupPos.left, zIndex: 9999 }}
+      className="bg-white border border-gray-200 rounded shadow-lg p-3 min-w-[180px]"
+    >
+      {isBoolean ? (
+        <div className="space-y-1">
+          {([["", "すべて"], ["true", "免除あり"], ["false", "免除なし"]] as [string, string][]).map(([val, text]) => (
+            <button
+              key={val}
+              onClick={() => { onFilter(colKey, val); setOpen(false); }}
+              className={`w-full text-left text-xs px-2 py-1.5 rounded hover:bg-blue-50 ${(fv ?? "") === val ? "bg-blue-100 text-blue-700 font-medium" : "text-gray-700"}`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      ) : isNumeric ? (
+        <div className="space-y-1.5">
+          {([ ["min", "以上"], ["max", "以下"], ["eq", "と同じ"], ["ne", "以外"] ] as [keyof NumericFilter, string][]).map(([field, label], i) => (
+            <div key={field} className="flex items-center gap-1.5">
+              <input
+                ref={i === 0 ? inputRef : undefined}
+                type="text"
+                inputMode="numeric"
+                value={nf[field]}
+                onChange={(e) => onNumericFilter(colKey, field, e.target.value)}
+                placeholder="数値"
+                className="w-full border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+              <span className="text-xs text-gray-600 whitespace-nowrap">{label}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <input
+          ref={inputRef}
+          type="text"
+          value={(fv as string) ?? ""}
+          onChange={(e) => onFilter(colKey, e.target.value)}
+          placeholder="絞り込み..."
+          className="w-full border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+        />
+      )}
+      {isFiltered && (
+        <button
+          onClick={clearFilter}
+          className="mt-2 text-xs text-gray-500 hover:text-red-500 w-full text-left"
+        >
+          クリア
+        </button>
+      )}
+    </div>
+  ) : null;
+
   return (
     <div className={`flex items-center gap-0.5 ${align === "right" ? "justify-end" : ""}`} ref={ref}>
       <span className="whitespace-nowrap">{label}</span>
@@ -92,7 +157,7 @@ function ColFilter({
       >
         {sortDir === "asc" ? "▲" : sortDir === "desc" ? "▼" : "⇅"}
       </button>
-      <div className="relative shrink-0">
+      <div className="shrink-0">
         <button
           ref={triggerRef}
           onClick={handleOpenToggle}
@@ -101,60 +166,7 @@ function ColFilter({
         >
           ▽
         </button>
-        {open && (
-          <div
-            style={{ position: "fixed", top: popupPos.top, left: popupPos.left, zIndex: 9999 }}
-            className="bg-white border border-gray-200 rounded shadow-lg p-3 min-w-[180px]"
-          >
-            {isBoolean ? (
-              <div className="space-y-1">
-                {([["", "すべて"], ["true", "免除あり"], ["false", "免除なし"]] as [string, string][]).map(([val, text]) => (
-                  <button
-                    key={val}
-                    onClick={() => { onFilter(colKey, val); setOpen(false); }}
-                    className={`w-full text-left text-xs px-2 py-1.5 rounded hover:bg-blue-50 ${(fv ?? "") === val ? "bg-blue-100 text-blue-700 font-medium" : "text-gray-700"}`}
-                  >
-                    {text}
-                  </button>
-                ))}
-              </div>
-            ) : isNumeric ? (
-              <div className="space-y-1.5">
-                {([ ["min", "以上"], ["max", "以下"], ["eq", "と同じ"], ["ne", "以外"] ] as [keyof NumericFilter, string][]).map(([field, label], i) => (
-                  <div key={field} className="flex items-center gap-1.5">
-                    <input
-                      ref={i === 0 ? inputRef : undefined}
-                      type="text"
-                      inputMode="numeric"
-                      value={nf[field]}
-                      onChange={(e) => onNumericFilter(colKey, field, e.target.value)}
-                      placeholder="数値"
-                      className="w-full border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
-                    />
-                    <span className="text-xs text-gray-600 whitespace-nowrap">{label}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <input
-                ref={inputRef}
-                type="text"
-                value={(fv as string) ?? ""}
-                onChange={(e) => onFilter(colKey, e.target.value)}
-                placeholder="絞り込み..."
-                className="w-full border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            )}
-            {isFiltered && (
-              <button
-                onClick={clearFilter}
-                className="mt-2 text-xs text-gray-500 hover:text-red-500 w-full text-left"
-              >
-                クリア
-              </button>
-            )}
-          </div>
-        )}
+        {mounted && createPortal(popup, document.body)}
       </div>
     </div>
   );
