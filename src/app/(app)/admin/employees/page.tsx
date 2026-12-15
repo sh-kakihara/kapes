@@ -149,9 +149,10 @@ export default async function EmployeeLedgerPage({
     const empBonus = er?.curr_summer_bonus != null ? Number(er.curr_summer_bonus) : 0;
     const empPos   = er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
     const baseAmt  = empBonus + bonusAdd;
+    const applyDeduction = eligible && r.bonus_override == null && !r.deduction_exempt;
     summerMap.set(r.employee_number, {
       bonus_add: bonusAdd,
-      payment:   calcPayment(eligible && r.bonus_override == null, baseAmt > 0 ? baseAmt : null, empPos, absent, late),
+      payment:   calcPayment(applyDeduction, baseAmt > 0 ? baseAmt : null, empPos, applyDeduction ? absent : null, applyDeduction ? late : null),
     });
   }
   for (const r of winterPeriod?.records ?? []) {
@@ -164,9 +165,10 @@ export default async function EmployeeLedgerPage({
     const empBonus = er?.curr_winter_bonus != null ? Number(er.curr_winter_bonus) : 0;
     const empPos   = er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
     const baseAmt  = empBonus + bonusAdd;
+    const applyDeduction = eligible && r.bonus_override == null && !r.deduction_exempt;
     winterMap.set(r.employee_number, {
       bonus_add: bonusAdd,
-      payment:   calcPayment(eligible && r.bonus_override == null, baseAmt > 0 ? baseAmt : null, empPos, absent, late),
+      payment:   calcPayment(applyDeduction, baseAmt > 0 ? baseAmt : null, empPos, applyDeduction ? absent : null, applyDeduction ? late : null),
     });
   }
 
