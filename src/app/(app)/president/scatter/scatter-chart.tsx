@@ -31,19 +31,74 @@ function toY(val: number) {
 const TICKS = [11, 22, 33, 44, 55];
 const ALL_TICKS = Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i); // 11〜55
 
+type FilterMode = "all" | "dept" | "section";
+
 export default function ScatterChart({ points }: { points: ScatterPoint[] }) {
   const [tooltip, setTooltip] = useState<{ point: ScatterPoint; x: number; y: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
+  const [filterMode, setFilterMode] = useState<FilterMode>("all");
+  const [selectedDept, setSelectedDept] = useState<string>("");
+  const [selectedSection, setSelectedSection] = useState<string>("");
+
+  const depts = Array.from(new Set(points.map((p) => p.department).filter(Boolean))).sort();
+  const sections = Array.from(new Set(points.map((p) => p.section).filter((s): s is string => s != null))).sort();
+
+  const filteredPoints = points.filter((p) => {
+    if (filterMode === "dept") return selectedDept === "" || p.department === selectedDept;
+    if (filterMode === "section") return selectedSection === "" || p.section === selectedSection;
+    return true;
+  });
+
   // 重なり対策: 同座標の点をグループ化
   const grouped = new Map<string, ScatterPoint[]>();
-  for (const p of points) {
+  for (const p of filteredPoints) {
     const key = `${p.selfTotal},${p.directorTotal}`;
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)!.push(p);
   }
 
   return (
+    <div>
+      {/* フィルター */}
+      <div className="flex items-center gap-3 mb-4 flex-wrap">
+        <div className="flex rounded border border-gray-300 overflow-hidden text-sm">
+          {(["all", "dept", "section"] as FilterMode[]).map((mode) => {
+            const label = mode === "all" ? "全体" : mode === "dept" ? "部別" : "課別";
+            return (
+              <button
+                key={mode}
+                onClick={() => { setFilterMode(mode); setSelectedDept(""); setSelectedSection(""); }}
+                className={`px-4 py-1.5 transition-colors ${filterMode === mode ? "bg-indigo-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        {filterMode === "dept" && (
+          <select
+            value={selectedDept}
+            onChange={(e) => setSelectedDept(e.target.value)}
+            className="border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          >
+            <option value="">全部署</option>
+            {depts.map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+        )}
+        {filterMode === "section" && (
+          <select
+            value={selectedSection}
+            onChange={(e) => setSelectedSection(e.target.value)}
+            className="border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          >
+            <option value="">全課</option>
+            {sections.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        )}
+        <span className="text-sm text-gray-400">{filteredPoints.length}名</span>
+      </div>
+
     <div className="overflow-x-auto">
       <div className="relative inline-block">
         <svg
@@ -232,6 +287,7 @@ export default function ScatterChart({ points }: { points: ScatterPoint[] }) {
           自己評価＝部長評価
         </span>
       </div>
+    </div>
     </div>
   );
 }
