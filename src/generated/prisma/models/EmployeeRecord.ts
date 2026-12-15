@@ -56,6 +56,7 @@ export type EmployeeRecordMinAggregateOutputType = {
   birth_date: Date | null
   gender: string | null
   education: string | null
+  bank: string | null
   training_period: string | null
   tech_intern_1_date: Date | null
   tech_intern_3_date: Date | null
@@ -87,6 +88,7 @@ export type EmployeeRecordMaxAggregateOutputType = {
   birth_date: Date | null
   gender: string | null
   education: string | null
+  bank: string | null
   training_period: string | null
   tech_intern_1_date: Date | null
   tech_intern_3_date: Date | null
@@ -118,6 +120,7 @@ export type EmployeeRecordCountAggregateOutputType = {
   birth_date: number
   gender: number
   education: number
+  bank: number
   training_period: number
   tech_intern_1_date: number
   tech_intern_3_date: number
@@ -171,6 +174,7 @@ export type EmployeeRecordMinAggregateInputType = {
   birth_date?: true
   gender?: true
   education?: true
+  bank?: true
   training_period?: true
   tech_intern_1_date?: true
   tech_intern_3_date?: true
@@ -202,6 +206,7 @@ export type EmployeeRecordMaxAggregateInputType = {
   birth_date?: true
   gender?: true
   education?: true
+  bank?: true
   training_period?: true
   tech_intern_1_date?: true
   tech_intern_3_date?: true
@@ -233,6 +238,7 @@ export type EmployeeRecordCountAggregateInputType = {
   birth_date?: true
   gender?: true
   education?: true
+  bank?: true
   training_period?: true
   tech_intern_1_date?: true
   tech_intern_3_date?: true
@@ -351,6 +357,7 @@ export type EmployeeRecordGroupByOutputType = {
   birth_date: Date | null
   gender: string | null
   education: string | null
+  bank: string | null
   training_period: string | null
   tech_intern_1_date: Date | null
   tech_intern_3_date: Date | null
@@ -405,6 +412,7 @@ export type EmployeeRecordWhereInput = {
   birth_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
   gender?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   education?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
+  bank?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   training_period?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   tech_intern_1_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
   tech_intern_3_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
@@ -437,6 +445,7 @@ export type EmployeeRecordOrderByWithRelationInput = {
   birth_date?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   education?: Prisma.SortOrderInput | Prisma.SortOrder
+  bank?: Prisma.SortOrderInput | Prisma.SortOrder
   training_period?: Prisma.SortOrderInput | Prisma.SortOrder
   tech_intern_1_date?: Prisma.SortOrderInput | Prisma.SortOrder
   tech_intern_3_date?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -473,6 +482,7 @@ export type EmployeeRecordWhereUniqueInput = Prisma.AtLeast<{
   birth_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
   gender?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   education?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
+  bank?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   training_period?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   tech_intern_1_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
   tech_intern_3_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
@@ -505,6 +515,7 @@ export type EmployeeRecordOrderByWithAggregationInput = {
   birth_date?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   education?: Prisma.SortOrderInput | Prisma.SortOrder
+  bank?: Prisma.SortOrderInput | Prisma.SortOrder
   training_period?: Prisma.SortOrderInput | Prisma.SortOrder
   tech_intern_1_date?: Prisma.SortOrderInput | Prisma.SortOrder
   tech_intern_3_date?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -544,6 +555,7 @@ export type EmployeeRecordScalarWhereWithAggregatesInput = {
   birth_date?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeRecord"> | Date | string | null
   gender?: Prisma.StringNullableWithAggregatesFilter<"EmployeeRecord"> | string | null
   education?: Prisma.StringNullableWithAggregatesFilter<"EmployeeRecord"> | string | null
+  bank?: Prisma.StringNullableWithAggregatesFilter<"EmployeeRecord"> | string | null
   training_period?: Prisma.StringNullableWithAggregatesFilter<"EmployeeRecord"> | string | null
   tech_intern_1_date?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeRecord"> | Date | string | null
   tech_intern_3_date?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeRecord"> | Date | string | null
@@ -574,6 +586,7 @@ export type EmployeeRecordCreateInput = {
   birth_date?: Date | string | null
   gender?: string | null
   education?: string | null
+  bank?: string | null
   training_period?: string | null
   tech_intern_1_date?: Date | string | null
   tech_intern_3_date?: Date | string | null
@@ -606,6 +619,7 @@ export type EmployeeRecordUncheckedCreateInput = {
   birth_date?: Date | string | null
   gender?: string | null
   education?: string | null
+  bank?: string | null
   training_period?: string | null
   tech_intern_1_date?: Date | string | null
   tech_intern_3_date?: Date | string | null
@@ -636,6 +650,7 @@ export type EmployeeRecordUpdateInput = {
   birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   training_period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tech_intern_1_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tech_intern_3_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -668,6 +683,7 @@ export type EmployeeRecordUncheckedUpdateInput = {
   birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   training_period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tech_intern_1_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tech_intern_3_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -699,6 +715,7 @@ export type EmployeeRecordCreateManyInput = {
   birth_date?: Date | string | null
   gender?: string | null
   education?: string | null
+  bank?: string | null
   training_period?: string | null
   tech_intern_1_date?: Date | string | null
   tech_intern_3_date?: Date | string | null
@@ -729,6 +746,7 @@ export type EmployeeRecordUpdateManyMutationInput = {
   birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   training_period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tech_intern_1_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tech_intern_3_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -760,6 +778,7 @@ export type EmployeeRecordUncheckedUpdateManyInput = {
   birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   training_period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tech_intern_1_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tech_intern_3_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -806,6 +825,7 @@ export type EmployeeRecordCountOrderByAggregateInput = {
   birth_date?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   education?: Prisma.SortOrder
+  bank?: Prisma.SortOrder
   training_period?: Prisma.SortOrder
   tech_intern_1_date?: Prisma.SortOrder
   tech_intern_3_date?: Prisma.SortOrder
@@ -847,6 +867,7 @@ export type EmployeeRecordMaxOrderByAggregateInput = {
   birth_date?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   education?: Prisma.SortOrder
+  bank?: Prisma.SortOrder
   training_period?: Prisma.SortOrder
   tech_intern_1_date?: Prisma.SortOrder
   tech_intern_3_date?: Prisma.SortOrder
@@ -878,6 +899,7 @@ export type EmployeeRecordMinOrderByAggregateInput = {
   birth_date?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   education?: Prisma.SortOrder
+  bank?: Prisma.SortOrder
   training_period?: Prisma.SortOrder
   tech_intern_1_date?: Prisma.SortOrder
   tech_intern_3_date?: Prisma.SortOrder
@@ -976,6 +998,7 @@ export type EmployeeRecordCreateWithoutUserInput = {
   birth_date?: Date | string | null
   gender?: string | null
   education?: string | null
+  bank?: string | null
   training_period?: string | null
   tech_intern_1_date?: Date | string | null
   tech_intern_3_date?: Date | string | null
@@ -1006,6 +1029,7 @@ export type EmployeeRecordUncheckedCreateWithoutUserInput = {
   birth_date?: Date | string | null
   gender?: string | null
   education?: string | null
+  bank?: string | null
   training_period?: string | null
   tech_intern_1_date?: Date | string | null
   tech_intern_3_date?: Date | string | null
@@ -1066,6 +1090,7 @@ export type EmployeeRecordScalarWhereInput = {
   birth_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
   gender?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   education?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
+  bank?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   training_period?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
   tech_intern_1_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
   tech_intern_3_date?: Prisma.DateTimeNullableFilter<"EmployeeRecord"> | Date | string | null
@@ -1096,6 +1121,7 @@ export type EmployeeRecordCreateManyUserInput = {
   birth_date?: Date | string | null
   gender?: string | null
   education?: string | null
+  bank?: string | null
   training_period?: string | null
   tech_intern_1_date?: Date | string | null
   tech_intern_3_date?: Date | string | null
@@ -1126,6 +1152,7 @@ export type EmployeeRecordUpdateWithoutUserInput = {
   birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   training_period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tech_intern_1_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tech_intern_3_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1156,6 +1183,7 @@ export type EmployeeRecordUncheckedUpdateWithoutUserInput = {
   birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   training_period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tech_intern_1_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tech_intern_3_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1186,6 +1214,7 @@ export type EmployeeRecordUncheckedUpdateManyWithoutUserInput = {
   birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   training_period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tech_intern_1_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tech_intern_3_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1219,6 +1248,7 @@ export type EmployeeRecordSelect<ExtArgs extends runtime.Types.Extensions.Intern
   birth_date?: boolean
   gender?: boolean
   education?: boolean
+  bank?: boolean
   training_period?: boolean
   tech_intern_1_date?: boolean
   tech_intern_3_date?: boolean
@@ -1251,6 +1281,7 @@ export type EmployeeRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   birth_date?: boolean
   gender?: boolean
   education?: boolean
+  bank?: boolean
   training_period?: boolean
   tech_intern_1_date?: boolean
   tech_intern_3_date?: boolean
@@ -1283,6 +1314,7 @@ export type EmployeeRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   birth_date?: boolean
   gender?: boolean
   education?: boolean
+  bank?: boolean
   training_period?: boolean
   tech_intern_1_date?: boolean
   tech_intern_3_date?: boolean
@@ -1315,6 +1347,7 @@ export type EmployeeRecordSelectScalar = {
   birth_date?: boolean
   gender?: boolean
   education?: boolean
+  bank?: boolean
   training_period?: boolean
   tech_intern_1_date?: boolean
   tech_intern_3_date?: boolean
@@ -1336,7 +1369,7 @@ export type EmployeeRecordSelectScalar = {
   updated_by?: boolean
 }
 
-export type EmployeeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "fiscal_year" | "job_title" | "employment_type" | "hire_date" | "birth_date" | "gender" | "education" | "training_period" | "tech_intern_1_date" | "tech_intern_3_date" | "specified_skilled_date" | "prev_annual_income" | "curr_base_salary" | "curr_position_allowance" | "curr_salary_increase" | "curr_summer_bonus" | "curr_summer_director_eval" | "curr_summer_president_eval" | "curr_winter_bonus" | "curr_winter_director_eval" | "curr_winter_president_eval" | "curr_notes" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["employeeRecord"]>
+export type EmployeeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "fiscal_year" | "job_title" | "employment_type" | "hire_date" | "birth_date" | "gender" | "education" | "bank" | "training_period" | "tech_intern_1_date" | "tech_intern_3_date" | "specified_skilled_date" | "prev_annual_income" | "curr_base_salary" | "curr_position_allowance" | "curr_salary_increase" | "curr_summer_bonus" | "curr_summer_director_eval" | "curr_summer_president_eval" | "curr_winter_bonus" | "curr_winter_director_eval" | "curr_winter_president_eval" | "curr_notes" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["employeeRecord"]>
 export type EmployeeRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1383,6 +1416,10 @@ export type $EmployeeRecordPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * 最終学歴
      */
     education: string | null
+    /**
+     * 銀行
+     */
+    bank: string | null
     /**
      * 実習生期
      */
@@ -1880,6 +1917,7 @@ export interface EmployeeRecordFieldRefs {
   readonly birth_date: Prisma.FieldRef<"EmployeeRecord", 'DateTime'>
   readonly gender: Prisma.FieldRef<"EmployeeRecord", 'String'>
   readonly education: Prisma.FieldRef<"EmployeeRecord", 'String'>
+  readonly bank: Prisma.FieldRef<"EmployeeRecord", 'String'>
   readonly training_period: Prisma.FieldRef<"EmployeeRecord", 'String'>
   readonly tech_intern_1_date: Prisma.FieldRef<"EmployeeRecord", 'DateTime'>
   readonly tech_intern_3_date: Prisma.FieldRef<"EmployeeRecord", 'DateTime'>

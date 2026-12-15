@@ -29,6 +29,7 @@ export type EmployeeRecordData = {
   birth_date?: string | null;
   gender?: string | null;
   education?: string | null;
+  bank?: string | null;
   prev_annual_income?: number | null;
   curr_base_salary?: number | null;
   curr_position_allowance?: number | null;
@@ -120,6 +121,7 @@ export async function createFiscalYearRecords(newYear: number): Promise<{ create
         birth_date:           prev?.birth_date           ?? null,
         gender:               prev?.gender               ?? null,
         education:            prev?.education            ?? null,
+        bank:                 prev?.bank                 ?? null,
         training_period:      prev?.training_period      ?? null,
         // 基本給・役職手当は前年度からコピー、評価・賞与等は空
         curr_base_salary:          prev?.curr_base_salary         ?? null,
@@ -181,6 +183,7 @@ export async function getEmployeeRecords(selectedFiscalYear: number) {
           birth_date: rec.birth_date,
           gender: rec.gender,
           education: rec.education,
+          bank: rec.bank,
           training_period: rec.training_period,
           tech_intern_1_date: rec.tech_intern_1_date,
           tech_intern_3_date: rec.tech_intern_3_date,
@@ -253,6 +256,7 @@ export async function upsertEmployeeRecord(
     birth_date: data.birth_date ? new Date(data.birth_date) : null,
     gender: data.gender ?? null,
     education: data.education ?? null,
+    bank: data.bank ?? null,
     training_period: data.training_period ?? null,
     tech_intern_1_date: data.tech_intern_1_date ? new Date(data.tech_intern_1_date) : null,
     tech_intern_3_date: data.tech_intern_3_date ? new Date(data.tech_intern_3_date) : null,
@@ -303,6 +307,7 @@ function makeFieldLabels(fy: number): Record<string, string> {
     birth_date: "生年月日",
     gender: "性別",
     education: "最終学歴",
+    bank: "銀行",
     training_period: "実習生期",
     fiscal_year: "対象年度",
     curr_base_salary: `${y}_基本給`,
@@ -377,6 +382,7 @@ const rowSchema = z.object({
   birth_date: dateSchema,
   gender: z.string().nullable(),
   education: z.string().nullable(),
+  bank: z.string().nullable(),
   training_period: z.string().nullable(),
   fiscal_year: fiscalYearSchema,
   prev_annual_income: numSchema,
@@ -404,6 +410,7 @@ const HEADER_TO_FIELD: Record<string, string> = {
   "生年月日": "birth_date",
   "性別": "gender",
   "最終学歴": "education",
+  "銀行": "bank",
   "実習生期": "training_period",
   "技能実習生１号開始日": "tech_intern_1_date",
   "技能実習生３号開始日": "tech_intern_3_date",
@@ -429,6 +436,7 @@ const partialRowSchemas: Record<string, z.ZodTypeAny> = {
   birth_date: dateSchema,
   gender: z.string().nullable(),
   education: z.string().nullable(),
+  bank: z.string().nullable(),
   training_period: z.string().nullable(),
   tech_intern_1_date: dateSchema,
   tech_intern_3_date: dateSchema,

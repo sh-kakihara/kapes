@@ -17,7 +17,7 @@ function makeLedgerCsvHeaders(_fy: number): string[] {
   return [
     "社員番号",
     "課２",
-    "雇用形態", "入社年月日", "生年月日", "性別", "最終学歴", "実習生期",
+    "雇用形態", "入社年月日", "生年月日", "性別", "最終学歴", "銀行", "実習生期",
     "技能実習生１号開始日", "技能実習生３号開始日", "特定技能開始日",
     "対象年度",
     "前年度年収", "基本給", "役職手当", "昇給額",
@@ -279,6 +279,7 @@ function makeEditFields(fy: number) {
         { key: "birth_date",       label: "生年月日",   span: 1 },
         { key: "gender",           label: "性別",       span: 1 },
         { key: "education",        label: "最終学歴",   span: 1 },
+        { key: "bank",             label: "銀行",       span: 1 },
         { key: "training_period",       label: "実習生期",       span: 1 },
         { key: "tech_intern_1_date",    label: "技能実習生１号", span: 1 },
         { key: "tech_intern_3_date",    label: "技能実習生３号", span: 1 },
@@ -493,6 +494,7 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
     numeric("age",             "年齢",      (r) => calcAge(rec(r, "birth_date") as string | null, refDate)),
     faceted("gender",           "性別",      (r) => (rec(r, "gender") as string) ?? ""),
     faceted("education",        "最終学歴",  (r) => (rec(r, "education") as string) ?? ""),
+    faceted("bank",             "銀行",      (r) => (rec(r, "bank") as string) ?? ""),
     faceted("training_period",       "実習生期",        (r) => (rec(r, "training_period") as string) ?? ""),
     faceted("tech_intern_1_date",    "技能実習生１号",  (r) => fmtDate(rec(r, "tech_intern_1_date") as string | null)),
     numeric("tech_intern_1_years",   "（１号）年数",   (r) => calcYears(rec(r, "tech_intern_1_date") as string | null, refDate)),
@@ -541,7 +543,7 @@ const COL_WIDTH: Record<string, string> = {
   employee_number: "w-24", name: "w-20", department: "w-20", section: "w-20", managed_section2: "w-20", job_title: "w-24",
   group: "w-20",
   employee_type: "w-24", employment_type: "w-24",
-  hire_date: "w-28", years: "w-20", birth_date: "w-28", age: "w-14", gender: "w-14", education: "w-28", training_period: "w-24",
+  hire_date: "w-28", years: "w-20", birth_date: "w-28", age: "w-14", gender: "w-14", education: "w-28", bank: "w-32", training_period: "w-24",
   prev_annual_income: "w-28", curr_base_salary: "w-24", curr_position_allowance: "w-24", curr_salary_increase: "w-20",
   curr_summer_bonus_add: "w-28", curr_summer_bonus: "w-24", curr_summer_payment: "w-24", curr_summer_director_eval: "w-24", curr_summer_president_eval: "w-24",
   curr_winter_bonus_add: "w-28", curr_winter_bonus: "w-24", curr_winter_payment: "w-24", curr_winter_director_eval: "w-24", curr_winter_president_eval: "w-24",
@@ -742,13 +744,13 @@ export default function EmployeeLedgerTable({
 
   function handleDownloadTemplate() {
     const headers = makeLedgerCsvHeaders(fiscalYear);
-    // 社員番号 + 基本情報9列 + 対象年度 + 給与・評価10列
-    // col[10]=対象年度 はデフォルトで fiscalYear を埋める
+    // 社員番号 + 基本情報10列 + 対象年度 + 給与・評価10列
+    // col[12]=対象年度 はデフォルトで fiscalYear を埋める
     const dataRows = rows.map((row) => {
       const cols = Array(headers.length).fill("") as string[];
       cols[0] = row.user.employee_number ?? "";
       cols[1] = row.user.managed_section2?.name ?? "";
-      cols[11] = String(fiscalYear); // 対象年度
+      cols[12] = String(fiscalYear); // 対象年度
       return cols;
     });
     downloadCsv("社員台帳テンプレート.csv", [headers, ...dataRows]);
@@ -757,7 +759,7 @@ export default function EmployeeLedgerTable({
   function handleExport() {
     const headers = [
       "社員番号", "氏名", "部署", "課", "担当課２", "役職", "社員種別", "雇用形態",
-      "入社年月日", "勤続年数", "生年月日", "年齢", "性別", "最終学歴", "実習生期",
+      "入社年月日", "勤続年数", "生年月日", "年齢", "性別", "最終学歴", "銀行", "実習生期",
       "技能実習生１号開始日", "技能実習生１号年数",
       "技能実習生３号開始日", "技能実習生３号年数",
       "特定技能開始日", "特定技能年数",
@@ -783,6 +785,7 @@ export default function EmployeeLedgerTable({
         calcAge(rec(r, "birth_date") as string | null, refDate),
         (rec(r, "gender") as string) ?? "",
         (rec(r, "education") as string) ?? "",
+        (rec(r, "bank") as string) ?? "",
         (rec(r, "training_period") as string) ?? "",
         fmtDate(rec(r, "tech_intern_1_date") as string | null),
         calcYears(rec(r, "tech_intern_1_date") as string | null, refDate),

@@ -134,6 +134,7 @@ model EmployeeRecord {
   birth_date       DateTime? /// 生年月日
   gender           String?   /// 性別
   education        String?   /// 最終学歴
+  bank             String?   /// 銀行
   training_period       String?   /// 実習生期
   tech_intern_1_date    DateTime? /// 技能実習生１号 開始日
   tech_intern_3_date    DateTime? /// 技能実習生３号 開始日

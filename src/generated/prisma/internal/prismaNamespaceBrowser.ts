@@ -158,6 +158,7 @@ export const EmployeeRecordScalarFieldEnum = {
   birth_date: 'birth_date',
   gender: 'gender',
   education: 'education',
+  bank: 'bank',
   training_period: 'training_period',
   tech_intern_1_date: 'tech_intern_1_date',
   tech_intern_3_date: 'tech_intern_3_date',
