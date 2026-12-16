@@ -61,13 +61,13 @@ export default function BonusPrintView({
   return (
     <>
       {/* コントロールバー（印刷時非表示） */}
-      <div className="no-print fixed top-0 left-0 right-0 z-50 bg-gray-800 text-white px-6 py-3 flex items-center gap-4 flex-wrap">
-        <a href={backHref ?? `/admin/notices/bonus?year=${fiscal_year}`} className="text-sm text-gray-300 hover:text-white">← 戻る</a>
-        <span className="text-sm text-gray-300">{fiscal_year}年度{season} 賞与通知</span>
+      <div className="no-print fixed top-0 left-0 right-0 z-50 bg-gray-800 text-white px-4 py-2 flex items-center gap-3 flex-wrap">
+        <a href={backHref ?? `/admin/notices/bonus?year=${fiscal_year}`} className="text-sm text-gray-300 hover:text-white shrink-0">← 戻る</a>
+        <span className="text-sm text-gray-300 shrink-0">{fiscal_year}年度{season} 賞与通知</span>
         {!notice_date && (
-          <span className="text-yellow-300 text-xs">⚠ 支給日が未設定です。戻って設定してください。</span>
+          <span className="text-yellow-300 text-xs shrink-0">⚠ 支給日未設定</span>
         )}
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="hidden sm:flex items-center gap-2 ml-auto">
           <span className="text-xs text-gray-400">全{totalPages}ページ（{items.length}名）</span>
           <span className="text-sm text-gray-300">印刷範囲:</span>
           <input
@@ -83,7 +83,7 @@ export default function BonusPrintView({
           />
           <span className="text-xs text-gray-400">ページ</span>
         </div>
-        <button onClick={() => window.print()} className="bg-white text-gray-800 px-4 py-1.5 rounded text-sm font-medium hover:bg-gray-100">
+        <button onClick={() => window.print()} className="ml-auto sm:ml-0 bg-white text-gray-800 px-4 py-1.5 rounded text-sm font-medium hover:bg-gray-100 shrink-0">
           印刷
         </button>
       </div>
@@ -129,7 +129,16 @@ export default function BonusPrintView({
             height: 99mm;
             box-sizing: border-box;
           }
-          body { background: #e5e7eb; }
+          body { background: #e5e7eb; overflow-x: auto; }
+        }
+        @media screen and (max-width: 768px) {
+          .print-page {
+            margin-top: 130px;
+          }
+          .print-page-wrapper {
+            overflow-x: auto;
+            padding: 0 8px;
+          }
         }
       `}</style>
 
@@ -139,6 +148,7 @@ export default function BonusPrintView({
         </div>
       )}
 
+      <div className="print-page-wrapper">
       {visiblePages.map((group, gi) => (
         <div key={gi} className="print-page">
           {group.map((item) => (
@@ -157,6 +167,7 @@ export default function BonusPrintView({
           ))}
         </div>
       ))}
+      </div>
     </>
   );
 }
