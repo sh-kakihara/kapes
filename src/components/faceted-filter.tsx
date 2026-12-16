@@ -37,7 +37,7 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
   }
 
   const uniqueValues = useMemo(
-    () => column.getCanFilter() ? Array.from(column.getFacetedUniqueValues().keys()).filter((v) => v !== "").sort() : [],
+    () => column.getCanFilter() ? Array.from(column.getFacetedUniqueValues().keys()).filter((v) => String(v).trim() !== "").sort() : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [column.getFacetedUniqueValues()]
   );
