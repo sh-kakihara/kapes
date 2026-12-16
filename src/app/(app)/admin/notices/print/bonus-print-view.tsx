@@ -219,14 +219,14 @@ function BonusSlot({
         }}>
           <thead>
             <tr>
-              <th style={thStyle}>支給額</th>
+              <th style={thStyle}>賞与</th>
               <th style={thStyle}>精勤手当</th>
               <th style={thStyle}>インフレ手当</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style={tdStyle}>{fmtNum(item.payment)}</td>
+              <td style={tdStyle}>{fmtNum(item.bonus_amount)}</td>
               <td style={tdStyle}>{fmtNum(item.bonus_add)}</td>
               <td style={tdStyle}>
                 {item.inflation_enabled ? fmtNum(item.inflation_amount) : "－"}

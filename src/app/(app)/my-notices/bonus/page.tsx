@@ -102,7 +102,7 @@ export default async function MyBonusNoticePage({
                   <table style={{ borderCollapse: "collapse", fontSize: "10pt", width: "100%", maxWidth: "340px" }}>
                     <thead>
                       <tr>
-                        <th style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "center", backgroundColor: "#f5f5f5", fontWeight: "normal" }}>支給額</th>
+                        <th style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "center", backgroundColor: "#f5f5f5", fontWeight: "normal" }}>賞与</th>
                         <th style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "center", backgroundColor: "#f5f5f5", fontWeight: "normal" }}>精勤手当</th>
                         <th style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "center", backgroundColor: "#f5f5f5", fontWeight: "normal" }}>インフレ手当</th>
                       </tr>
@@ -110,7 +110,7 @@ export default async function MyBonusNoticePage({
                     <tbody>
                       <tr>
                         <td style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "right" }}>
-                          {notice.payment != null ? notice.payment.toLocaleString("ja-JP") : "0"}
+                          {notice.bonus_amount != null ? notice.bonus_amount.toLocaleString("ja-JP") : "0"}
                         </td>
                         <td style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "right" }}>
                           {notice.bonus_add.toLocaleString("ja-JP")}
