@@ -125,7 +125,9 @@ declare module "@tanstack/react-table" {
 // ---------- RangeFilter ----------
 function RangeFilter({ column, title }: { column: import("@tanstack/react-table").Column<Row>; title: string }) {
   const [open, setOpen] = useState(false);
+  const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const filter = (column.getFilterValue() as [string, string]) ?? ["", ""];
   const sortDir = column.getIsSorted();
   const isFiltered = filter[0] !== "" || filter[1] !== "";
@@ -139,6 +141,15 @@ function RangeFilter({ column, title }: { column: import("@tanstack/react-table"
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [handleOutsideClick]);
 
+  function handleOpen(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!open && triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setDropdownPos({ top: rect.bottom + 4, left: rect.left });
+    }
+    setOpen((v) => !v);
+  }
+
   return (
     <div ref={ref} className="relative inline-block w-full">
       <div className={`flex items-center gap-0.5 text-xs font-medium px-1 py-0.5 rounded w-full ${isFiltered ? "text-blue-700 bg-blue-50" : "text-gray-600"}`}>
@@ -147,7 +158,8 @@ function RangeFilter({ column, title }: { column: import("@tanstack/react-table"
           <span className="text-gray-400 shrink-0">{sortDir === "asc" ? "▲" : sortDir === "desc" ? "▼" : "⇅"}</span>
         </button>
         <button
-          onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
+          ref={triggerRef}
+          onClick={handleOpen}
           className={`shrink-0 hover:text-blue-700 ${isFiltered ? "text-blue-600" : "text-gray-400"}`}
           title="範囲フィルター"
         >
@@ -155,7 +167,10 @@ function RangeFilter({ column, title }: { column: import("@tanstack/react-table"
         </button>
       </div>
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-44">
+        <div
+          className="bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-44"
+          style={{ position: "fixed", top: dropdownPos.top, left: dropdownPos.left, zIndex: 9999 }}
+        >
           <p className="text-xs text-gray-500 mb-2 font-medium">範囲フィルター</p>
           <div className="flex items-center gap-1 mb-2">
             <input

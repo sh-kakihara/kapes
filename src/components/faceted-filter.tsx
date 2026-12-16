@@ -9,14 +9,14 @@ export const NONE_SELECTED = "__none__";
 export function FacetedFilter({ column, title }: { column: Column<any, unknown>; title: string }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  // ドロップダウンを開いたときの確定済みフィルタ値を保持（OK前は pending で管理）
   const [pending, setPending] = useState<string[]>([]);
-  const ref = useRef<HTMLDivElement>(null);
+  const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // 外クリックでキャンセル扱いで閉じる
   useEffect(() => {
     function handleClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
         setSearch("");
       }
@@ -25,8 +25,11 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  // ドロップダウンを開く際に現在の確定フィルタ値を pending にコピー
   function openDropdown() {
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setDropdownPos({ top: rect.bottom + 4, left: rect.left });
+    }
     const current = (column.getFilterValue() as string[]) ?? [];
     setPending(current);
     setSearch("");
@@ -39,7 +42,6 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
     [column.getFacetedUniqueValues()]
   );
 
-  // 検索テキストで表示する選択肢を絞る（フィルタ適用はしない）
   const filtered = useMemo(
     () => uniqueValues.filter((v) => String(v).toLowerCase().includes(search.toLowerCase())),
     [uniqueValues, search]
@@ -85,13 +87,14 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
   }
 
   return (
-    <div ref={ref} className="relative inline-block w-full">
+    <div ref={containerRef} className="relative inline-block w-full">
       <div className={`flex items-center gap-0.5 text-xs font-medium px-1 py-0.5 rounded w-full ${isFiltered ? "text-blue-700 bg-blue-50" : "text-gray-600"}`}>
         <button onClick={() => column.toggleSorting(sortDir === "asc")} className="flex items-center gap-1 hover:text-blue-700 flex-1 min-w-0">
           <span className="truncate">{title}</span>
           <span className="text-gray-400 shrink-0">{sortDir === "asc" ? "▲" : sortDir === "desc" ? "▼" : "⇅"}</span>
         </button>
         <button
+          ref={triggerRef}
           onClick={(e) => { e.stopPropagation(); open ? handleCancel() : openDropdown(); }}
           className={`shrink-0 hover:text-blue-700 ${isFiltered ? "text-blue-600" : "text-gray-400"}`}
           title="フィルター"
@@ -100,7 +103,10 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
         </button>
       </div>
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg w-48 p-2">
+        <div
+          className="bg-white border border-gray-200 rounded-lg shadow-lg w-48 p-2"
+          style={{ position: "fixed", top: dropdownPos.top, left: dropdownPos.left, zIndex: 9999 }}
+        >
           <input
             type="text"
             value={search}
