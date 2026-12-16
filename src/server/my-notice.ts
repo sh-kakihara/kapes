@@ -132,25 +132,40 @@ export async function getMyBonusNotice(
   ]);
 
   const r = period?.records[0];
-  if (!r || !doc) return null;
+  if (!doc) return null;
 
   const isSummer = season === "夏期";
-  const paid = r.paid_leave_days != null ? Number(r.paid_leave_days) : null;
-  const absent = r.absent_days != null ? Number(r.absent_days) : null;
-  const late = r.late_early_hours != null ? Number(r.late_early_hours) : null;
-
-  const bonusAdd = calcBonus(r.bonus_eligible, paid, absent, late);
   const rawBonus = isSummer ? er?.curr_summer_bonus : er?.curr_winter_bonus;
   const bonusAmount = rawBonus != null ? Number(rawBonus) : null;
   const positionAllowance = er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
-  const baseAmount = (bonusAmount ?? 0) + bonusAdd;
-  const payment = calcPayment(
-    r.bonus_eligible,
-    baseAmount > 0 ? baseAmount : null,
-    positionAllowance,
-    absent,
-    late
-  );
+
+  let paid: number | null = null;
+  let absent: number | null = null;
+  let late: number | null = null;
+  let bonusAdd = 0;
+  let payment: number | null;
+
+  if (r) {
+    paid = r.paid_leave_days != null ? Number(r.paid_leave_days) : null;
+    absent = r.absent_days != null ? Number(r.absent_days) : null;
+    late = r.late_early_hours != null ? Number(r.late_early_hours) : null;
+    bonusAdd = r.bonus_override != null
+      ? Number(r.bonus_override)
+      : calcBonus(r.bonus_eligible, paid, absent, late);
+    // 精勤手当設定で保存済みの確定値を優先
+    payment = r.payment_amount != null
+      ? Number(r.payment_amount)
+      : calcPayment(
+          r.bonus_eligible && r.bonus_override == null && !r.deduction_exempt,
+          (bonusAmount ?? 0) > 0 ? (bonusAmount ?? 0) : null,
+          positionAllowance,
+          absent,
+          late
+        );
+  } else {
+    // 精勤手当レコードなし：賞与額のみ
+    payment = calcPayment(false, bonusAmount != null && bonusAmount > 0 ? bonusAmount : null, positionAllowance, null, null);
+  }
 
   const inflationEnabled = inflationSetting?.enabled ?? false;
   const inflationNoticeDate = inflationSetting?.notice_date ? new Date(inflationSetting.notice_date) : new Date();
