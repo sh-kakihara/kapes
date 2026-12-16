@@ -12,7 +12,7 @@ import { upsertEmployeeRecord, importEmployeeRecordsCsv, createFiscalYearRecords
 import { downloadCsv, parseCsvFile } from "@/lib/csv-utils";
 import { FacetedFilter, NONE_SELECTED } from "@/components/faceted-filter";
 
-// col[0]=社員番号 col[1]=課２ col[2..10]=基本情報 col[11]=対象年度 col[12..21]=給与・評価
+// col[0]=社員番号 col[1]=課２ col[2..11]=基本情報 col[12]=対象年度 col[13..]=給与・評価
 function makeLedgerCsvHeaders(_fy: number): string[] {
   return [
     "社員番号",
@@ -20,7 +20,7 @@ function makeLedgerCsvHeaders(_fy: number): string[] {
     "雇用形態", "入社年月日", "生年月日", "性別", "最終学歴", "銀行", "実習生期",
     "技能実習生１号開始日", "技能実習生３号開始日", "特定技能開始日",
     "対象年度",
-    "前年度年収", "基本給", "役職手当", "昇給額",
+    "前年度年収", "基本給", "役職手当(昇給用)", "役職手当(賞与用)", "昇給額",
     "夏期賞与", "夏部長評価", "夏社長評価",
     "冬期賞与", "冬部長評価", "冬社長評価", "備考",
   ];
@@ -240,7 +240,7 @@ function MoneyInput({ value, onChange }: { value: number | null | undefined; onC
 // ---------- EditModal ----------
 const MONEY_KEYS = new Set([
   "prev_annual_income",
-  "curr_base_salary","curr_position_allowance","curr_salary_increase",
+  "curr_base_salary","curr_position_allowance","curr_bonus_position_allowance","curr_salary_increase",
   "curr_summer_bonus","curr_winter_bonus",
 ]);
 const PRESIDENT_EVAL_KEYS = new Set([
@@ -291,8 +291,9 @@ function makeEditFields(fy: number) {
       fields: [
         { key: "prev_annual_income",         label: "前年度年収",     span: 1 },
         { key: "curr_base_salary",           label: "基本給",         span: 1 },
-        { key: "curr_position_allowance",    label: "役職手当",       span: 1 },
-        { key: "curr_salary_increase",       label: "昇給額",         span: 1 },
+        { key: "curr_position_allowance",          label: "役職手当(昇給用)",   span: 1 },
+        { key: "curr_bonus_position_allowance",    label: "役職手当(賞与用)",   span: 1 },
+        { key: "curr_salary_increase",             label: "昇給額",             span: 1 },
         { key: "curr_summer_director_eval",  label: "夏期・部長評価", span: 1 },
         { key: "curr_summer_president_eval", label: "夏期・社長評価", span: 1 },
         { key: "curr_summer_bonus",          label: "夏期賞与額",     span: 1 },
@@ -512,8 +513,9 @@ function makeColumns(refDate: Date): ColumnDef<Row>[] {
     // 今年度
     numeric("prev_annual_income",      "前年度年収", (r) => fmt(rec(r, "prev_annual_income") as number)),
     numeric("curr_base_salary",        "基本給",   (r) => fmt(rec(r, "curr_base_salary") as number)),
-    numeric("curr_position_allowance", "役職手当", (r) => fmt(rec(r, "curr_position_allowance") as number)),
-    numeric("curr_salary_increase",    "昇給額",   (r) => fmt(rec(r, "curr_salary_increase") as number)),
+    numeric("curr_position_allowance",       "役職手当(昇給用)", (r) => fmt(rec(r, "curr_position_allowance") as number)),
+    numeric("curr_bonus_position_allowance", "役職手当(賞与用)", (r) => fmt(rec(r, "curr_bonus_position_allowance") as number)),
+    numeric("curr_salary_increase",          "昇給額",          (r) => fmt(rec(r, "curr_salary_increase") as number)),
     numeric("curr_summer_director_eval", "夏部長評価", (r) => (rec(r, "curr_summer_director_eval") as string) ?? ""),
     faceted("curr_summer_president_eval","夏社長評価", (r) => (rec(r, "curr_summer_president_eval") as string) ?? ""),
     numeric("curr_summer_bonus",         "夏期賞与額", (r) => fmt(rec(r, "curr_summer_bonus") as number)),
@@ -534,7 +536,7 @@ function makeColGroupSpans(fy: number, showInternCols: boolean) {
     { label: "基本情報",     count: 16 },
     ...(showInternCols ? [{ label: "実習生情報", count: 7 }] : []),
     { label: `${fy - 1}年度参照`, count: 6 },
-    { label: `${fy}年度`, count: 15 },
+    { label: `${fy}年度`, count: 16 },
   ];
 }
 
@@ -544,7 +546,7 @@ const COL_WIDTH: Record<string, string> = {
   group: "w-20",
   employee_type: "w-24", employment_type: "w-24",
   hire_date: "w-28", years: "w-20", birth_date: "w-28", age: "w-14", gender: "w-14", education: "w-28", bank: "w-32", training_period: "w-24",
-  prev_annual_income: "w-28", curr_base_salary: "w-24", curr_position_allowance: "w-24", curr_salary_increase: "w-20",
+  prev_annual_income: "w-28", curr_base_salary: "w-24", curr_position_allowance: "w-24", curr_bonus_position_allowance: "w-24", curr_salary_increase: "w-20",
   curr_summer_bonus_add: "w-28", curr_summer_bonus: "w-24", curr_summer_payment: "w-24", curr_summer_director_eval: "w-24", curr_summer_president_eval: "w-24",
   curr_winter_bonus_add: "w-28", curr_winter_bonus: "w-24", curr_winter_payment: "w-24", curr_winter_director_eval: "w-24", curr_winter_president_eval: "w-24",
   curr_notes: "w-36",
@@ -552,7 +554,7 @@ const COL_WIDTH: Record<string, string> = {
 
 const TOTAL_COL_KEYS = new Set([
   "prev_annual_income",
-  "curr_base_salary", "curr_position_allowance", "curr_salary_increase",
+  "curr_base_salary", "curr_position_allowance", "curr_bonus_position_allowance", "curr_salary_increase",
   "curr_summer_bonus", "curr_summer_bonus_add", "curr_summer_payment",
   "curr_winter_bonus", "curr_winter_bonus_add", "curr_winter_payment",
 ]);
@@ -806,6 +808,7 @@ export default function EmployeeLedgerTable({
         fmtNum(rec(r, "prev_annual_income") as number),
         fmtNum(rec(r, "curr_base_salary") as number),
         fmtNum(rec(r, "curr_position_allowance") as number),
+        fmtNum(rec(r, "curr_bonus_position_allowance") as number),
         fmtNum(rec(r, "curr_salary_increase") as number),
         (rec(r, "curr_summer_director_eval") as string) ?? "",
         (rec(r, "curr_summer_president_eval") as string) ?? "",
@@ -942,18 +945,18 @@ export default function EmployeeLedgerTable({
       {/* fixed バー分の底部スペーサー */}
       <div style={{ paddingBottom: 16 }} />
 
-      <div ref={tableScrollRef} className="overflow-x-auto rounded-lg border bg-white min-h-[400px] [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: "none" }}>
+      <div ref={tableScrollRef} className="overflow-x-auto overflow-y-auto rounded-lg border bg-white [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: "none", maxHeight: "calc(100vh - 220px)" }}>
         <table className="text-xs w-max">
           <thead className="bg-gray-50 border-b">
             {/* グループヘッダー */}
             <tr>
               {colGroupSpans.map((g) => (
                 <th key={g.label} colSpan={g.count}
-                  className="px-3 py-1 text-center font-bold text-gray-700 border border-gray-200">
+                  className="sticky top-0 z-30 px-3 py-1 text-center font-bold text-gray-700 border border-gray-200 bg-gray-50">
                   {g.label}
                 </th>
               ))}
-              <th className="px-2 py-1 border border-gray-200" />
+              <th className="sticky top-0 z-30 px-2 py-1 border border-gray-200 bg-gray-50" />
             </tr>
             {/* 列ヘッダー */}
             <tr>
@@ -968,8 +971,8 @@ export default function EmployeeLedgerTable({
                     className={`py-1 text-left whitespace-nowrap font-medium text-gray-600 border-gray-100
                       ${COL_WIDTH[id] ?? "w-24"}
                       ${isGroupLast ? "border-r-2 border-r-gray-300" : "border-r"}
-                      ${isSticky ? "sticky z-20 bg-gray-50 shadow-[1px_0_0_#e5e7eb]" : ""}`}
-                    style={isSticky ? { left: meta!.stickyLeft } : undefined}
+                      ${isSticky ? "sticky z-40 bg-gray-50 shadow-[1px_0_0_#e5e7eb]" : "sticky z-20 bg-gray-50"}`}
+                    style={isSticky ? { top: 26, left: meta!.stickyLeft } : { top: 26 }}
                   >
                     {header.column.columnDef.meta?.filterVariant === "range"
                       ? <RangeFilter column={header.column} title={String(header.column.columnDef.header)} />
@@ -978,7 +981,7 @@ export default function EmployeeLedgerTable({
                   </th>
                 );
               })}
-              <th className="px-2 py-1.5 text-center font-medium text-gray-600 w-16 border-r">操作</th>
+              <th className="sticky z-20 bg-gray-50 px-2 py-1.5 text-center font-medium text-gray-600 w-16 border-r" style={{ top: 26 }}>操作</th>
             </tr>
           </thead>
           <tbody>

@@ -1575,6 +1575,7 @@ export const EmployeeRecordScalarFieldEnum = {
   prev_annual_income: 'prev_annual_income',
   curr_base_salary: 'curr_base_salary',
   curr_position_allowance: 'curr_position_allowance',
+  curr_bonus_position_allowance: 'curr_bonus_position_allowance',
   curr_salary_increase: 'curr_salary_increase',
   curr_summer_bonus: 'curr_summer_bonus',
   curr_summer_director_eval: 'curr_summer_director_eval',

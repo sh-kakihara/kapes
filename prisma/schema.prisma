@@ -143,7 +143,8 @@ model EmployeeRecord {
   // 年度別データ
   prev_annual_income         Int?    /// 前年度年収
   curr_base_salary           Int?    /// 基本給
-  curr_position_allowance    Int?    /// 役職手当
+  curr_position_allowance    Int?    /// 役職手当（昇給用）
+  curr_bonus_position_allowance Int? /// 役職手当（賞与用）
   curr_salary_increase       Int?    /// 昇給額
   curr_summer_bonus          Int?    /// 夏期賞与額
   curr_summer_director_eval  String? /// 夏期部長評価

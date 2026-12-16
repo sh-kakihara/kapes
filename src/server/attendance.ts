@@ -121,12 +121,13 @@ async function buildEmpInfoMap(
     },
   });
 
-  // 賞与額・役職手当はその年度のレコードから取得
+  // 賞与額・役職手当（賞与用）はその年度のレコードから取得
   const fyRecords = await prisma.employeeRecord.findMany({
     where: { fiscal_year: fy, user: { employee_number: { in: employeeNumbers } } },
     select: {
       curr_summer_bonus: true,
       curr_winter_bonus: true,
+      curr_bonus_position_allowance: true,
       curr_position_allowance: true,
       user: { select: { employee_number: true } },
     },
@@ -166,7 +167,9 @@ async function buildEmpInfoMap(
     const empBonus = fy_er ? (isSummer ? fy_er.curr_summer_bonus : fy_er.curr_winter_bonus) : null;
     map.set(empNo, {
       employee_bonus: empBonus != null ? Number(empBonus) : null,
-      employee_position_allowance: fy_er?.curr_position_allowance != null ? Number(fy_er.curr_position_allowance) : null,
+      employee_position_allowance: fy_er?.curr_bonus_position_allowance != null
+        ? Number(fy_er.curr_bonus_position_allowance)
+        : (fy_er?.curr_position_allowance != null ? Number(fy_er.curr_position_allowance) : null),
       department: u?.department?.name ?? null,
       section: u?.section?.name ?? null,
       employment_type: employmentTypeMap.get(empNo) ?? null,

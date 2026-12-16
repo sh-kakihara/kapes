@@ -31,6 +31,7 @@ export type EmployeeRecordAvgAggregateOutputType = {
   prev_annual_income: number | null
   curr_base_salary: number | null
   curr_position_allowance: number | null
+  curr_bonus_position_allowance: number | null
   curr_salary_increase: number | null
   curr_summer_bonus: number | null
   curr_winter_bonus: number | null
@@ -41,6 +42,7 @@ export type EmployeeRecordSumAggregateOutputType = {
   prev_annual_income: number | null
   curr_base_salary: number | null
   curr_position_allowance: number | null
+  curr_bonus_position_allowance: number | null
   curr_salary_increase: number | null
   curr_summer_bonus: number | null
   curr_winter_bonus: number | null
@@ -64,6 +66,7 @@ export type EmployeeRecordMinAggregateOutputType = {
   prev_annual_income: number | null
   curr_base_salary: number | null
   curr_position_allowance: number | null
+  curr_bonus_position_allowance: number | null
   curr_salary_increase: number | null
   curr_summer_bonus: number | null
   curr_summer_director_eval: string | null
@@ -96,6 +99,7 @@ export type EmployeeRecordMaxAggregateOutputType = {
   prev_annual_income: number | null
   curr_base_salary: number | null
   curr_position_allowance: number | null
+  curr_bonus_position_allowance: number | null
   curr_salary_increase: number | null
   curr_summer_bonus: number | null
   curr_summer_director_eval: string | null
@@ -128,6 +132,7 @@ export type EmployeeRecordCountAggregateOutputType = {
   prev_annual_income: number
   curr_base_salary: number
   curr_position_allowance: number
+  curr_bonus_position_allowance: number
   curr_salary_increase: number
   curr_summer_bonus: number
   curr_summer_director_eval: number
@@ -149,6 +154,7 @@ export type EmployeeRecordAvgAggregateInputType = {
   prev_annual_income?: true
   curr_base_salary?: true
   curr_position_allowance?: true
+  curr_bonus_position_allowance?: true
   curr_salary_increase?: true
   curr_summer_bonus?: true
   curr_winter_bonus?: true
@@ -159,6 +165,7 @@ export type EmployeeRecordSumAggregateInputType = {
   prev_annual_income?: true
   curr_base_salary?: true
   curr_position_allowance?: true
+  curr_bonus_position_allowance?: true
   curr_salary_increase?: true
   curr_summer_bonus?: true
   curr_winter_bonus?: true
@@ -182,6 +189,7 @@ export type EmployeeRecordMinAggregateInputType = {
   prev_annual_income?: true
   curr_base_salary?: true
   curr_position_allowance?: true
+  curr_bonus_position_allowance?: true
   curr_salary_increase?: true
   curr_summer_bonus?: true
   curr_summer_director_eval?: true
@@ -214,6 +222,7 @@ export type EmployeeRecordMaxAggregateInputType = {
   prev_annual_income?: true
   curr_base_salary?: true
   curr_position_allowance?: true
+  curr_bonus_position_allowance?: true
   curr_salary_increase?: true
   curr_summer_bonus?: true
   curr_summer_director_eval?: true
@@ -246,6 +255,7 @@ export type EmployeeRecordCountAggregateInputType = {
   prev_annual_income?: true
   curr_base_salary?: true
   curr_position_allowance?: true
+  curr_bonus_position_allowance?: true
   curr_salary_increase?: true
   curr_summer_bonus?: true
   curr_summer_director_eval?: true
@@ -365,6 +375,7 @@ export type EmployeeRecordGroupByOutputType = {
   prev_annual_income: number | null
   curr_base_salary: number | null
   curr_position_allowance: number | null
+  curr_bonus_position_allowance: number | null
   curr_salary_increase: number | null
   curr_summer_bonus: number | null
   curr_summer_director_eval: string | null
@@ -420,6 +431,7 @@ export type EmployeeRecordWhereInput = {
   prev_annual_income?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_base_salary?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_position_allowance?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
+  curr_bonus_position_allowance?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_salary_increase?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_summer_bonus?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_summer_director_eval?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
@@ -453,6 +465,7 @@ export type EmployeeRecordOrderByWithRelationInput = {
   prev_annual_income?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_base_salary?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_position_allowance?: Prisma.SortOrderInput | Prisma.SortOrder
+  curr_bonus_position_allowance?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_salary_increase?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_summer_bonus?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_summer_director_eval?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -490,6 +503,7 @@ export type EmployeeRecordWhereUniqueInput = Prisma.AtLeast<{
   prev_annual_income?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_base_salary?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_position_allowance?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
+  curr_bonus_position_allowance?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_salary_increase?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_summer_bonus?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_summer_director_eval?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
@@ -523,6 +537,7 @@ export type EmployeeRecordOrderByWithAggregationInput = {
   prev_annual_income?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_base_salary?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_position_allowance?: Prisma.SortOrderInput | Prisma.SortOrder
+  curr_bonus_position_allowance?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_salary_increase?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_summer_bonus?: Prisma.SortOrderInput | Prisma.SortOrder
   curr_summer_director_eval?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -563,6 +578,7 @@ export type EmployeeRecordScalarWhereWithAggregatesInput = {
   prev_annual_income?: Prisma.IntNullableWithAggregatesFilter<"EmployeeRecord"> | number | null
   curr_base_salary?: Prisma.IntNullableWithAggregatesFilter<"EmployeeRecord"> | number | null
   curr_position_allowance?: Prisma.IntNullableWithAggregatesFilter<"EmployeeRecord"> | number | null
+  curr_bonus_position_allowance?: Prisma.IntNullableWithAggregatesFilter<"EmployeeRecord"> | number | null
   curr_salary_increase?: Prisma.IntNullableWithAggregatesFilter<"EmployeeRecord"> | number | null
   curr_summer_bonus?: Prisma.IntNullableWithAggregatesFilter<"EmployeeRecord"> | number | null
   curr_summer_director_eval?: Prisma.StringNullableWithAggregatesFilter<"EmployeeRecord"> | string | null
@@ -594,6 +610,7 @@ export type EmployeeRecordCreateInput = {
   prev_annual_income?: number | null
   curr_base_salary?: number | null
   curr_position_allowance?: number | null
+  curr_bonus_position_allowance?: number | null
   curr_salary_increase?: number | null
   curr_summer_bonus?: number | null
   curr_summer_director_eval?: string | null
@@ -627,6 +644,7 @@ export type EmployeeRecordUncheckedCreateInput = {
   prev_annual_income?: number | null
   curr_base_salary?: number | null
   curr_position_allowance?: number | null
+  curr_bonus_position_allowance?: number | null
   curr_salary_increase?: number | null
   curr_summer_bonus?: number | null
   curr_summer_director_eval?: string | null
@@ -658,6 +676,7 @@ export type EmployeeRecordUpdateInput = {
   prev_annual_income?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_base_salary?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  curr_bonus_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_salary_increase?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_bonus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_director_eval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -691,6 +710,7 @@ export type EmployeeRecordUncheckedUpdateInput = {
   prev_annual_income?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_base_salary?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  curr_bonus_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_salary_increase?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_bonus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_director_eval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -723,6 +743,7 @@ export type EmployeeRecordCreateManyInput = {
   prev_annual_income?: number | null
   curr_base_salary?: number | null
   curr_position_allowance?: number | null
+  curr_bonus_position_allowance?: number | null
   curr_salary_increase?: number | null
   curr_summer_bonus?: number | null
   curr_summer_director_eval?: string | null
@@ -754,6 +775,7 @@ export type EmployeeRecordUpdateManyMutationInput = {
   prev_annual_income?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_base_salary?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  curr_bonus_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_salary_increase?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_bonus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_director_eval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -786,6 +808,7 @@ export type EmployeeRecordUncheckedUpdateManyInput = {
   prev_annual_income?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_base_salary?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  curr_bonus_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_salary_increase?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_bonus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_director_eval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -833,6 +856,7 @@ export type EmployeeRecordCountOrderByAggregateInput = {
   prev_annual_income?: Prisma.SortOrder
   curr_base_salary?: Prisma.SortOrder
   curr_position_allowance?: Prisma.SortOrder
+  curr_bonus_position_allowance?: Prisma.SortOrder
   curr_salary_increase?: Prisma.SortOrder
   curr_summer_bonus?: Prisma.SortOrder
   curr_summer_director_eval?: Prisma.SortOrder
@@ -852,6 +876,7 @@ export type EmployeeRecordAvgOrderByAggregateInput = {
   prev_annual_income?: Prisma.SortOrder
   curr_base_salary?: Prisma.SortOrder
   curr_position_allowance?: Prisma.SortOrder
+  curr_bonus_position_allowance?: Prisma.SortOrder
   curr_salary_increase?: Prisma.SortOrder
   curr_summer_bonus?: Prisma.SortOrder
   curr_winter_bonus?: Prisma.SortOrder
@@ -875,6 +900,7 @@ export type EmployeeRecordMaxOrderByAggregateInput = {
   prev_annual_income?: Prisma.SortOrder
   curr_base_salary?: Prisma.SortOrder
   curr_position_allowance?: Prisma.SortOrder
+  curr_bonus_position_allowance?: Prisma.SortOrder
   curr_salary_increase?: Prisma.SortOrder
   curr_summer_bonus?: Prisma.SortOrder
   curr_summer_director_eval?: Prisma.SortOrder
@@ -907,6 +933,7 @@ export type EmployeeRecordMinOrderByAggregateInput = {
   prev_annual_income?: Prisma.SortOrder
   curr_base_salary?: Prisma.SortOrder
   curr_position_allowance?: Prisma.SortOrder
+  curr_bonus_position_allowance?: Prisma.SortOrder
   curr_salary_increase?: Prisma.SortOrder
   curr_summer_bonus?: Prisma.SortOrder
   curr_summer_director_eval?: Prisma.SortOrder
@@ -926,6 +953,7 @@ export type EmployeeRecordSumOrderByAggregateInput = {
   prev_annual_income?: Prisma.SortOrder
   curr_base_salary?: Prisma.SortOrder
   curr_position_allowance?: Prisma.SortOrder
+  curr_bonus_position_allowance?: Prisma.SortOrder
   curr_salary_increase?: Prisma.SortOrder
   curr_summer_bonus?: Prisma.SortOrder
   curr_winter_bonus?: Prisma.SortOrder
@@ -1006,6 +1034,7 @@ export type EmployeeRecordCreateWithoutUserInput = {
   prev_annual_income?: number | null
   curr_base_salary?: number | null
   curr_position_allowance?: number | null
+  curr_bonus_position_allowance?: number | null
   curr_salary_increase?: number | null
   curr_summer_bonus?: number | null
   curr_summer_director_eval?: string | null
@@ -1037,6 +1066,7 @@ export type EmployeeRecordUncheckedCreateWithoutUserInput = {
   prev_annual_income?: number | null
   curr_base_salary?: number | null
   curr_position_allowance?: number | null
+  curr_bonus_position_allowance?: number | null
   curr_salary_increase?: number | null
   curr_summer_bonus?: number | null
   curr_summer_director_eval?: string | null
@@ -1098,6 +1128,7 @@ export type EmployeeRecordScalarWhereInput = {
   prev_annual_income?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_base_salary?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_position_allowance?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
+  curr_bonus_position_allowance?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_salary_increase?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_summer_bonus?: Prisma.IntNullableFilter<"EmployeeRecord"> | number | null
   curr_summer_director_eval?: Prisma.StringNullableFilter<"EmployeeRecord"> | string | null
@@ -1129,6 +1160,7 @@ export type EmployeeRecordCreateManyUserInput = {
   prev_annual_income?: number | null
   curr_base_salary?: number | null
   curr_position_allowance?: number | null
+  curr_bonus_position_allowance?: number | null
   curr_salary_increase?: number | null
   curr_summer_bonus?: number | null
   curr_summer_director_eval?: string | null
@@ -1160,6 +1192,7 @@ export type EmployeeRecordUpdateWithoutUserInput = {
   prev_annual_income?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_base_salary?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  curr_bonus_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_salary_increase?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_bonus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_director_eval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1191,6 +1224,7 @@ export type EmployeeRecordUncheckedUpdateWithoutUserInput = {
   prev_annual_income?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_base_salary?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  curr_bonus_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_salary_increase?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_bonus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_director_eval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1222,6 +1256,7 @@ export type EmployeeRecordUncheckedUpdateManyWithoutUserInput = {
   prev_annual_income?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_base_salary?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  curr_bonus_position_allowance?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_salary_increase?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_bonus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   curr_summer_director_eval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1256,6 +1291,7 @@ export type EmployeeRecordSelect<ExtArgs extends runtime.Types.Extensions.Intern
   prev_annual_income?: boolean
   curr_base_salary?: boolean
   curr_position_allowance?: boolean
+  curr_bonus_position_allowance?: boolean
   curr_salary_increase?: boolean
   curr_summer_bonus?: boolean
   curr_summer_director_eval?: boolean
@@ -1289,6 +1325,7 @@ export type EmployeeRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   prev_annual_income?: boolean
   curr_base_salary?: boolean
   curr_position_allowance?: boolean
+  curr_bonus_position_allowance?: boolean
   curr_salary_increase?: boolean
   curr_summer_bonus?: boolean
   curr_summer_director_eval?: boolean
@@ -1322,6 +1359,7 @@ export type EmployeeRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   prev_annual_income?: boolean
   curr_base_salary?: boolean
   curr_position_allowance?: boolean
+  curr_bonus_position_allowance?: boolean
   curr_salary_increase?: boolean
   curr_summer_bonus?: boolean
   curr_summer_director_eval?: boolean
@@ -1355,6 +1393,7 @@ export type EmployeeRecordSelectScalar = {
   prev_annual_income?: boolean
   curr_base_salary?: boolean
   curr_position_allowance?: boolean
+  curr_bonus_position_allowance?: boolean
   curr_salary_increase?: boolean
   curr_summer_bonus?: boolean
   curr_summer_director_eval?: boolean
@@ -1369,7 +1408,7 @@ export type EmployeeRecordSelectScalar = {
   updated_by?: boolean
 }
 
-export type EmployeeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "fiscal_year" | "job_title" | "employment_type" | "hire_date" | "birth_date" | "gender" | "education" | "bank" | "training_period" | "tech_intern_1_date" | "tech_intern_3_date" | "specified_skilled_date" | "prev_annual_income" | "curr_base_salary" | "curr_position_allowance" | "curr_salary_increase" | "curr_summer_bonus" | "curr_summer_director_eval" | "curr_summer_president_eval" | "curr_winter_bonus" | "curr_winter_director_eval" | "curr_winter_president_eval" | "curr_notes" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["employeeRecord"]>
+export type EmployeeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "fiscal_year" | "job_title" | "employment_type" | "hire_date" | "birth_date" | "gender" | "education" | "bank" | "training_period" | "tech_intern_1_date" | "tech_intern_3_date" | "specified_skilled_date" | "prev_annual_income" | "curr_base_salary" | "curr_position_allowance" | "curr_bonus_position_allowance" | "curr_salary_increase" | "curr_summer_bonus" | "curr_summer_director_eval" | "curr_summer_president_eval" | "curr_winter_bonus" | "curr_winter_director_eval" | "curr_winter_president_eval" | "curr_notes" | "created_at" | "updated_at" | "created_by" | "updated_by", ExtArgs["result"]["employeeRecord"]>
 export type EmployeeRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1445,9 +1484,13 @@ export type $EmployeeRecordPayload<ExtArgs extends runtime.Types.Extensions.Inte
      */
     curr_base_salary: number | null
     /**
-     * 役職手当
+     * 役職手当（昇給用）
      */
     curr_position_allowance: number | null
+    /**
+     * 役職手当（賞与用）
+     */
+    curr_bonus_position_allowance: number | null
     /**
      * 昇給額
      */
@@ -1925,6 +1968,7 @@ export interface EmployeeRecordFieldRefs {
   readonly prev_annual_income: Prisma.FieldRef<"EmployeeRecord", 'Int'>
   readonly curr_base_salary: Prisma.FieldRef<"EmployeeRecord", 'Int'>
   readonly curr_position_allowance: Prisma.FieldRef<"EmployeeRecord", 'Int'>
+  readonly curr_bonus_position_allowance: Prisma.FieldRef<"EmployeeRecord", 'Int'>
   readonly curr_salary_increase: Prisma.FieldRef<"EmployeeRecord", 'Int'>
   readonly curr_summer_bonus: Prisma.FieldRef<"EmployeeRecord", 'Int'>
   readonly curr_summer_director_eval: Prisma.FieldRef<"EmployeeRecord", 'String'>

@@ -33,6 +33,7 @@ export type EmployeeRecordData = {
   prev_annual_income?: number | null;
   curr_base_salary?: number | null;
   curr_position_allowance?: number | null;
+  curr_bonus_position_allowance?: number | null;
   curr_salary_increase?: number | null;
   curr_summer_bonus?: number | null;
   curr_summer_director_eval?: string | null;
@@ -124,8 +125,9 @@ export async function createFiscalYearRecords(newYear: number): Promise<{ create
         bank:                 prev?.bank                 ?? null,
         training_period:      prev?.training_period      ?? null,
         // 基本給・役職手当は前年度からコピー、評価・賞与等は空
-        curr_base_salary:          prev?.curr_base_salary         ?? null,
-        curr_position_allowance:   prev?.curr_position_allowance  ?? null,
+        curr_base_salary:               prev?.curr_base_salary                ?? null,
+        curr_position_allowance:        prev?.curr_position_allowance         ?? null,
+        curr_bonus_position_allowance:  prev?.curr_bonus_position_allowance   ?? null,
       },
     });
     created++;
@@ -191,6 +193,7 @@ export async function getEmployeeRecords(selectedFiscalYear: number) {
           prev_annual_income: rec.prev_annual_income,
           curr_base_salary: rec.curr_base_salary,
           curr_position_allowance: rec.curr_position_allowance,
+          curr_bonus_position_allowance: rec.curr_bonus_position_allowance,
           curr_salary_increase: rec.curr_salary_increase,
           curr_summer_bonus: rec.curr_summer_bonus,
           curr_summer_director_eval: rec.curr_summer_director_eval,
@@ -264,6 +267,7 @@ export async function upsertEmployeeRecord(
     prev_annual_income: data.prev_annual_income ?? null,
     curr_base_salary: data.curr_base_salary ?? null,
     curr_position_allowance: data.curr_position_allowance ?? null,
+    curr_bonus_position_allowance: data.curr_bonus_position_allowance ?? null,
     curr_salary_increase: data.curr_salary_increase ?? null,
     curr_summer_bonus: data.curr_summer_bonus ?? null,
     curr_summer_director_eval: data.curr_summer_director_eval ?? null,
@@ -311,7 +315,8 @@ function makeFieldLabels(fy: number): Record<string, string> {
     training_period: "実習生期",
     fiscal_year: "対象年度",
     curr_base_salary: `${y}_基本給`,
-    curr_position_allowance: `${y}_役職手当`,
+    curr_position_allowance: `${y}_役職手当(昇給用)`,
+    curr_bonus_position_allowance: `${y}_役職手当(賞与用)`,
     curr_salary_increase: `${y}_昇給額`,
     curr_summer_bonus: `${y}_夏期賞与`,
     curr_summer_director_eval: `${y}_夏部長評価`,
@@ -388,6 +393,7 @@ const rowSchema = z.object({
   prev_annual_income: numSchema,
   curr_base_salary: numSchema,
   curr_position_allowance: numSchema,
+  curr_bonus_position_allowance: numSchema,
   curr_salary_increase: numSchema,
   curr_summer_bonus: numSchema,
   curr_summer_director_eval: z.string().nullable(),
@@ -419,6 +425,8 @@ const HEADER_TO_FIELD: Record<string, string> = {
   "前年度年収": "prev_annual_income",
   "基本給": "curr_base_salary",
   "役職手当": "curr_position_allowance",
+  "役職手当(昇給用)": "curr_position_allowance",
+  "役職手当(賞与用)": "curr_bonus_position_allowance",
   "昇給額": "curr_salary_increase",
   "夏期賞与": "curr_summer_bonus",
   "夏部長評価": "curr_summer_director_eval",
@@ -445,6 +453,7 @@ const partialRowSchemas: Record<string, z.ZodTypeAny> = {
   prev_annual_income: numSchema,
   curr_base_salary: numSchema,
   curr_position_allowance: numSchema,
+  curr_bonus_position_allowance: numSchema,
   curr_salary_increase: numSchema,
   curr_summer_bonus: numSchema,
   curr_summer_director_eval: z.string().nullable(),

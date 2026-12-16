@@ -147,7 +147,8 @@ export default async function EmployeeLedgerPage({
     const bonusAdd = r.bonus_override != null ? Number(r.bonus_override) : calcBonus(eligible, paid, absent, late);
     const er = empRecordMap.get(r.employee_number);
     const empBonus = er?.curr_summer_bonus != null ? Number(er.curr_summer_bonus) : 0;
-    const empPos   = er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
+    const empPos   = er?.curr_bonus_position_allowance != null ? Number(er.curr_bonus_position_allowance)
+      : (er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null);
     const baseAmt  = empBonus + bonusAdd;
     const applyDeduction = eligible && r.bonus_override == null && !r.deduction_exempt;
     summerMap.set(r.employee_number, {
@@ -163,7 +164,8 @@ export default async function EmployeeLedgerPage({
     const bonusAdd = r.bonus_override != null ? Number(r.bonus_override) : calcBonus(eligible, paid, absent, late);
     const er = empRecordMap.get(r.employee_number);
     const empBonus = er?.curr_winter_bonus != null ? Number(er.curr_winter_bonus) : 0;
-    const empPos   = er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
+    const empPos   = er?.curr_bonus_position_allowance != null ? Number(er.curr_bonus_position_allowance)
+      : (er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null);
     const baseAmt  = empBonus + bonusAdd;
     const applyDeduction = eligible && r.bonus_override == null && !r.deduction_exempt;
     winterMap.set(r.employee_number, {
@@ -178,7 +180,8 @@ export default async function EmployeeLedgerPage({
     const er = empRecordMap.get(empNo);
     const empSummerBonus = er?.curr_summer_bonus != null ? Number(er.curr_summer_bonus) : 0;
     const empWinterBonus = er?.curr_winter_bonus != null ? Number(er.curr_winter_bonus) : 0;
-    const empPos = er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
+    const empPos = er?.curr_bonus_position_allowance != null ? Number(er.curr_bonus_position_allowance)
+      : (er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null);
     const fallbackEligible = !isBonusIneligible(empNo);
     const s = summerMap.get(empNo) ?? (summerPeriod ? {
       bonus_add: 0,
