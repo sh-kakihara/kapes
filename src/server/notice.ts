@@ -195,6 +195,7 @@ export async function getBonusNoticeEmployees(
     curr_summer_bonus: true,
     curr_winter_bonus: true,
     curr_position_allowance: true,
+    curr_bonus_position_allowance: true,
     user: {
       select: {
         id: true,
@@ -261,16 +262,21 @@ export async function getBonusNoticeEmployees(
       : calcBonus(eligible, paid, absent, late);
     const rawBonusAmt = isSummer ? er?.curr_summer_bonus : er?.curr_winter_bonus;
     const bonusAmount = rawBonusAmt != null ? Number(rawBonusAmt) : null;
-    const positionAllowance = er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
+    const positionAllowance = er?.curr_bonus_position_allowance != null
+      ? Number(er.curr_bonus_position_allowance)
+      : (er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null);
 
-    const baseAmount = bonusAmount ?? 0;
-    const payment = calcPayment(
-      eligible && r.bonus_override == null,
-      baseAmount > 0 ? baseAmount : null,
-      positionAllowance,
-      absent,
-      late
-    );
+    // 精勤手当設定画面で保存済みの payment_amount を優先使用
+    // （控除免除・手動上書き等を反映した確定値）
+    const payment = r.payment_amount != null
+      ? Number(r.payment_amount)
+      : calcPayment(
+          eligible && r.bonus_override == null && !r.deduction_exempt,
+          (bonusAmount ?? 0) + bonusAdd > 0 ? (bonusAmount ?? 0) + bonusAdd : null,
+          positionAllowance,
+          absent,
+          late
+        );
 
     const userId = er?.user.id ?? "";
     const autoInflation = inflationEnabled
@@ -314,7 +320,9 @@ export async function getBonusNoticeEmployees(
 
     const rawBonusAmt = isSummer ? er.curr_summer_bonus : er.curr_winter_bonus;
     const bonusAmount = rawBonusAmt != null ? Number(rawBonusAmt) : null;
-    const positionAllowance = er.curr_position_allowance != null ? Number(er.curr_position_allowance) : null;
+    const positionAllowance = er.curr_bonus_position_allowance != null
+      ? Number(er.curr_bonus_position_allowance)
+      : (er.curr_position_allowance != null ? Number(er.curr_position_allowance) : null);
     const payment = calcPayment(false, bonusAmount != null && bonusAmount > 0 ? bonusAmount : null, positionAllowance, null, null);
     const userId = er.user.id;
     const autoInflation = inflationEnabled
