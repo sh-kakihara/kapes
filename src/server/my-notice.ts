@@ -107,14 +107,16 @@ export async function getMyBonusNotice(
     where: { id: me.id },
     select: { employee_number: true, name: true, employee_type: true, hire_date: true },
   });
-  if (!user?.employee_number) return null;
+  if (!user) return null;
 
   const periodName = `${fiscal_year}年度${season}`;
   const [period, doc, er, inflationSetting] = await Promise.all([
-    prisma.attendancePeriod.findFirst({
-      where: { name: periodName },
-      include: { records: { where: { employee_number: user.employee_number } } },
-    }),
+    user.employee_number
+      ? prisma.attendancePeriod.findFirst({
+          where: { name: periodName },
+          include: { records: { where: { employee_number: user.employee_number } } },
+        })
+      : Promise.resolve(null),
     prisma.noticeDocument.findUnique({
       where: { type_fiscal_year_season: { type: "賞与通知", fiscal_year, season } },
     }),
@@ -183,7 +185,7 @@ export async function getMyBonusNotice(
 
   return {
     id: me.id,
-    employee_number: user.employee_number,
+    employee_number: user.employee_number ?? "",
     name: user.name,
     employee_type: user.employee_type ?? "",
     birth_date: er?.birth_date?.toISOString() ?? null,
