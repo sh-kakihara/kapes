@@ -970,7 +970,7 @@ export default function EmployeeLedgerTable({
       {/* fixed バー分の底部スペーサー */}
       <div style={{ paddingBottom: 16 }} />
 
-      <div ref={tableScrollRef} className="overflow-x-auto rounded-lg border bg-white min-h-[400px] [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: "none" }}>
+      <div ref={tableScrollRef} className="overflow-x-auto overflow-y-auto rounded-lg border bg-white [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: "none", maxHeight: "calc(100vh - 220px)" }}>
         <table className="text-xs w-max">
           <thead className="bg-gray-50 border-b">
             {/* グループヘッダー */}
