@@ -4,6 +4,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import type { Column } from "@tanstack/react-table";
 
 export const NONE_SELECTED = "__none__";
+export const BLANK_VALUE = "__blank__";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function FacetedFilter({ column, title }: { column: Column<any, unknown>; title: string }) {
@@ -36,14 +37,21 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
     setOpen(true);
   }
 
-  const uniqueValues = useMemo(
-    () => column.getCanFilter() ? Array.from(column.getFacetedUniqueValues().keys()).filter((v) => String(v).trim() !== "").sort() : [],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [column.getFacetedUniqueValues()]
-  );
+  const uniqueValues = useMemo(() => {
+    if (!column.getCanFilter()) return [];
+    const all = Array.from(column.getFacetedUniqueValues().keys());
+    const hasBlank = all.some((v) => String(v).trim() === "");
+    const nonBlank = all.filter((v) => String(v).trim() !== "").sort();
+    return hasBlank ? [...nonBlank, BLANK_VALUE] : nonBlank;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [column.getFacetedUniqueValues()]);
 
   const filtered = useMemo(
-    () => uniqueValues.filter((v) => String(v).toLowerCase().includes(search.toLowerCase())),
+    () => uniqueValues.filter((v) =>
+      v === BLANK_VALUE
+        ? "（空白）".includes(search)
+        : String(v).toLowerCase().includes(search.toLowerCase())
+    ),
     [uniqueValues, search]
   );
 
@@ -123,7 +131,7 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
             {filtered.map((val) => (
               <label key={String(val)} className="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-gray-50 cursor-pointer text-xs">
                 <input type="checkbox" checked={isChecked(String(val))} onChange={() => toggleValue(String(val))} className="w-3.5 h-3.5 accent-blue-600" />
-                <span className="text-gray-700 truncate">{String(val) || "（空白）"}</span>
+                <span className="text-gray-700 truncate">{val === BLANK_VALUE ? "（空白）" : String(val)}</span>
               </label>
             ))}
           </div>

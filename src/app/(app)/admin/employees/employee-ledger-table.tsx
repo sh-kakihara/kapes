@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-table";
 import { upsertEmployeeRecord, importEmployeeRecordsCsv, createFiscalYearRecords, type EmployeeRecordData } from "@/server/employee-record";
 import { downloadCsv, parseCsvFile } from "@/lib/csv-utils";
-import { FacetedFilter, NONE_SELECTED } from "@/components/faceted-filter";
+import { FacetedFilter, NONE_SELECTED, BLANK_VALUE } from "@/components/faceted-filter";
 
 // col[0]=社員番号 col[1]=課２ col[2..11]=基本情報 col[12]=対象年度 col[13..]=給与・評価
 function makeLedgerCsvHeaders(_fy: number): string[] {
@@ -31,7 +31,9 @@ const PRESIDENT_EVAL_OPTIONS = ["A+", "A", "B+", "B", "C"];
 const multiSelectFilter: FilterFn<Row> = (row, columnId, filterValue: string[]) => {
   if (!filterValue || filterValue.length === 0) return true;
   if (filterValue[0] === NONE_SELECTED) return false;
-  return filterValue.includes(String(row.getValue(columnId) ?? ""));
+  const val = String(row.getValue(columnId) ?? "").trim();
+  if (val === "") return filterValue.includes(BLANK_VALUE);
+  return filterValue.includes(val);
 };
 multiSelectFilter.autoRemove = (val: string[]) => !val || val.length === 0;
 
@@ -920,6 +922,14 @@ export default function EmployeeLedgerTable({
             </button>
           )}
         </div>
+        {table.getState().columnFilters.length > 0 && (
+          <button
+            onClick={() => table.resetColumnFilters()}
+            className="px-3 py-1.5 text-sm border border-orange-300 rounded bg-orange-50 hover:bg-orange-100 text-orange-700 font-medium whitespace-nowrap"
+          >
+            フィルター全解除
+          </button>
+        )}
         <div className="flex gap-2 ml-auto">
           <button onClick={handleExport}
             className="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 text-gray-700 font-medium">
