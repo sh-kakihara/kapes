@@ -266,17 +266,14 @@ export async function getBonusNoticeEmployees(
       ? Number(er.curr_bonus_position_allowance)
       : (er?.curr_position_allowance != null ? Number(er.curr_position_allowance) : null);
 
-    // 精勤手当設定画面で保存済みの payment_amount を優先使用
-    // （控除免除・手動上書き等を反映した確定値）
-    const payment = r.payment_amount != null
-      ? Number(r.payment_amount)
-      : calcPayment(
-          eligible && r.bonus_override == null && !r.deduction_exempt,
-          (bonusAmount ?? 0) + bonusAdd > 0 ? (bonusAmount ?? 0) + bonusAdd : null,
-          positionAllowance,
-          absent,
-          late
-        );
+    // 賞与通知の「賞与」= 精勤手当を含まない支給額（欠勤控除は適用）
+    const payment = calcPayment(
+      eligible && r.bonus_override == null && !r.deduction_exempt,
+      bonusAmount != null && bonusAmount > 0 ? bonusAmount : null,
+      positionAllowance,
+      absent,
+      late
+    );
 
     const userId = er?.user.id ?? "";
     const autoInflation = inflationEnabled

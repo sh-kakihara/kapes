@@ -154,16 +154,14 @@ export async function getMyBonusNotice(
     bonusAdd = r.bonus_override != null
       ? Number(r.bonus_override)
       : calcBonus(r.bonus_eligible, paid, absent, late);
-    // 精勤手当設定で保存済みの確定値を優先
-    payment = r.payment_amount != null
-      ? Number(r.payment_amount)
-      : calcPayment(
-          r.bonus_eligible && r.bonus_override == null && !r.deduction_exempt,
-          (bonusAmount ?? 0) > 0 ? (bonusAmount ?? 0) : null,
-          positionAllowance,
-          absent,
-          late
-        );
+    // 賞与のみの支給額（精勤手当を含まない・欠勤控除は適用）
+    payment = calcPayment(
+      r.bonus_eligible && r.bonus_override == null && !r.deduction_exempt,
+      bonusAmount != null && bonusAmount > 0 ? bonusAmount : null,
+      positionAllowance,
+      absent,
+      late
+    );
   } else {
     // 精勤手当レコードなし：賞与額のみ
     payment = calcPayment(false, bonusAmount != null && bonusAmount > 0 ? bonusAmount : null, positionAllowance, null, null);

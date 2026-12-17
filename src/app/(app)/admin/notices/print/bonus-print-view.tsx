@@ -237,7 +237,7 @@ function BonusSlot({
           </thead>
           <tbody>
             <tr>
-              <td style={tdStyle}>{fmtNum(item.bonus_amount)}</td>
+              <td style={tdStyle}>{fmtNum(item.payment)}</td>
               <td style={tdStyle}>{fmtNum(item.bonus_add)}</td>
               <td style={tdStyle}>
                 {item.inflation_enabled ? fmtNum(item.inflation_amount) : "－"}
