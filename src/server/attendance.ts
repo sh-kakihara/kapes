@@ -422,6 +422,43 @@ async function resolveEligible(employeeNumber: string): Promise<boolean> {
   return true;
 }
 
+export async function addAttendanceRecordManually(
+  periodId: string,
+  employeeNumber: string
+): Promise<{ ok: boolean; error?: string; name?: string }> {
+  const me = await requireAdmin();
+  const empNo = employeeNumber.trim();
+  if (!empNo) return { ok: false, error: "社員番号を入力してください" };
+
+  const existing = await prisma.attendanceRecord.findUnique({
+    where: { period_id_employee_number: { period_id: periodId, employee_number: empNo } },
+  });
+  if (existing) return { ok: false, error: "この社員はすでに登録されています" };
+
+  const user = await prisma.user.findFirst({
+    where: { employee_number: empNo, deleted_at: null },
+    select: { name: true },
+  });
+  if (!user) return { ok: false, error: "社員番号が見つかりません" };
+
+  const eligible = await resolveEligible(empNo);
+
+  await prisma.attendanceRecord.create({
+    data: {
+      period_id: periodId,
+      employee_number: empNo,
+      name: user.name,
+      bonus_eligible: eligible,
+      bonus_amount: new Prisma.Decimal(0),
+      created_by: me.id,
+      updated_by: me.id,
+    },
+  });
+
+  revalidatePath("/admin/attendance");
+  return { ok: true, name: user.name };
+}
+
 export async function importAttendanceRecords(
   periodId: string,
   rows: ImportAttendanceRow[]

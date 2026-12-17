@@ -182,6 +182,7 @@ import {
   createAttendancePeriod,
   getAttendanceRecords,
   importAttendanceRecords,
+  addAttendanceRecordManually,
   updateAttendanceRecord,
   deleteAttendanceRecord,
   deleteAllAttendanceRecords,
@@ -423,6 +424,11 @@ export default function AttendanceMain({ initialPeriods }: Props) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
 
+  const [showAddEmployee, setShowAddEmployee] = useState(false);
+  const [addEmpNo, setAddEmpNo] = useState("");
+  const [addEmpMsg, setAddEmpMsg] = useState<{ text: string; error: boolean } | null>(null);
+  const [addingEmp, setAddingEmp] = useState(false);
+
   useEffect(() => {
     if (activePeriodId && loadedPeriodId !== activePeriodId) {
       getAttendanceRecords(activePeriodId).then((rows) => {
@@ -482,6 +488,26 @@ export default function AttendanceMain({ initialPeriods }: Props) {
   function cancelEdit() {
     setEditingRow(null);
     setEditState(null);
+  }
+
+  async function handleAddEmployee() {
+    if (!activePeriodId || !addEmpNo.trim()) return;
+    setAddEmpMsg(null);
+    setAddingEmp(true);
+    try {
+      const res = await addAttendanceRecordManually(activePeriodId, addEmpNo.trim());
+      if (!res.ok) {
+        setAddEmpMsg({ text: res.error ?? "エラーが発生しました", error: true });
+        return;
+      }
+      setAddEmpMsg({ text: `${res.name}（${addEmpNo.trim()}）を追加しました`, error: false });
+      setAddEmpNo("");
+      const newRecords = await getAttendanceRecords(activePeriodId);
+      setRecords(newRecords);
+      setLoadedPeriodId(activePeriodId);
+    } finally {
+      setAddingEmp(false);
+    }
   }
 
   async function handleDeleteAll() {
@@ -719,12 +745,16 @@ export default function AttendanceMain({ initialPeriods }: Props) {
       {activePeriod && (
         <div className="flex items-center gap-3 mb-4 flex-wrap">
           <span className="text-sm font-medium text-gray-700">{activePeriod.name}</span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 flex-wrap">
             <button onClick={handleDownloadTemplate} className="px-3 py-1.5 text-sm border rounded text-gray-700 hover:bg-gray-50">CSVテンプレート</button>
             <label className={`px-3 py-1.5 text-sm border rounded cursor-pointer text-gray-700 hover:bg-gray-50 ${importing ? "opacity-50" : ""}`}>
               {importing ? "取込中..." : "CSV取込"}
               <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={handleFileChange} disabled={importing} />
             </label>
+            <button onClick={() => { setShowAddEmployee((v) => !v); setAddEmpMsg(null); setAddEmpNo(""); }}
+              className="px-3 py-1.5 text-sm border border-blue-300 rounded text-blue-600 hover:bg-blue-50">
+              ＋ 社員追加
+            </button>
             {displayRecords.length > 0 && (
               <button onClick={handleDownloadCsv} className="px-3 py-1.5 text-sm border rounded text-gray-700 hover:bg-gray-50">CSVダウンロード</button>
             )}
@@ -735,6 +765,29 @@ export default function AttendanceMain({ initialPeriods }: Props) {
               </button>
             )}
           </div>
+        </div>
+      )}
+
+      {activePeriod && showAddEmployee && (
+        <div className="mb-4 p-3 border border-blue-200 rounded bg-blue-50 flex items-center gap-2 flex-wrap">
+          <span className="text-sm font-medium text-blue-700">社員番号を入力して追加</span>
+          <input
+            type="text"
+            value={addEmpNo}
+            onChange={(e) => setAddEmpNo(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") handleAddEmployee(); }}
+            placeholder="例: 051001"
+            className="border rounded px-2 py-1 text-sm w-32"
+          />
+          <button onClick={handleAddEmployee} disabled={addingEmp || !addEmpNo.trim()}
+            className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50">
+            {addingEmp ? "追加中..." : "追加"}
+          </button>
+          <button onClick={() => { setShowAddEmployee(false); setAddEmpMsg(null); setAddEmpNo(""); }}
+            className="px-3 py-1 text-sm text-gray-600 hover:text-gray-900">キャンセル</button>
+          {addEmpMsg && (
+            <span className={`text-sm ${addEmpMsg.error ? "text-red-600" : "text-green-700"}`}>{addEmpMsg.text}</span>
+          )}
         </div>
       )}
 
