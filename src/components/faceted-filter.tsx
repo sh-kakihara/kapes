@@ -29,7 +29,11 @@ export function FacetedFilter({ column, title }: { column: Column<any, unknown>;
   function openDropdown() {
     if (triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
-      setDropdownPos({ top: rect.bottom + 4, left: rect.left });
+      const popupWidth = 192; // w-48
+      const left = rect.left + popupWidth > window.innerWidth
+        ? Math.max(0, rect.right - popupWidth)
+        : rect.left;
+      setDropdownPos({ top: rect.bottom + 4, left });
     }
     const current = (column.getFilterValue() as string[]) ?? [];
     setPending(current);

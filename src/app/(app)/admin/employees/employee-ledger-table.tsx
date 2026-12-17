@@ -147,7 +147,11 @@ function RangeFilter({ column, title }: { column: import("@tanstack/react-table"
     e.stopPropagation();
     if (!open && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
-      setDropdownPos({ top: rect.bottom + 4, left: rect.left });
+      const popupWidth = 176; // w-44
+      const left = rect.left + popupWidth > window.innerWidth
+        ? Math.max(0, rect.right - popupWidth)
+        : rect.left;
+      setDropdownPos({ top: rect.bottom + 4, left });
     }
     setOpen((v) => !v);
   }
