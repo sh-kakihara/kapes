@@ -187,6 +187,11 @@ export async function getBonusNoticeEmployees(
   const isSummer = season === "夏期";
   const empNos = period.records.map((r) => r.employee_number);
 
+  // 賞与基準日（夏期: 8/26、冬期: 11/26）時点で在籍していた社員のみ対象
+  const refDate = isSummer
+    ? new Date(fiscal_year, 7, 26)
+    : new Date(fiscal_year, 10, 26);
+
   const empRecordSelect = {
     birth_date: true,
     gender: true,
@@ -209,11 +214,32 @@ export async function getBonusNoticeEmployees(
 
   const [empRecords, allEmpRecords, inflationSetting] = await Promise.all([
     prisma.employeeRecord.findMany({
-      where: { fiscal_year, user: { employee_number: { in: empNos }, deleted_at: null, is_active: true } },
+      where: {
+        fiscal_year,
+        user: {
+          employee_number: { in: empNos },
+          deleted_at: null,
+          is_active: true,
+          AND: [
+            { OR: [{ hire_date: null }, { hire_date: { lte: refDate } }] },
+            { OR: [{ resign_date: null }, { resign_date: { gte: refDate } }] },
+          ],
+        },
+      },
       select: empRecordSelect,
     }),
     prisma.employeeRecord.findMany({
-      where: { fiscal_year, user: { deleted_at: null, is_active: true } },
+      where: {
+        fiscal_year,
+        user: {
+          deleted_at: null,
+          is_active: true,
+          AND: [
+            { OR: [{ hire_date: null }, { hire_date: { lte: refDate } }] },
+            { OR: [{ resign_date: null }, { resign_date: { gte: refDate } }] },
+          ],
+        },
+      },
       select: empRecordSelect,
     }),
     prisma.inflationSetting.findUnique({
