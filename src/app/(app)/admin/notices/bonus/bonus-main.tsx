@@ -40,7 +40,7 @@ function makeColumns(): ColumnDef<EmpRow>[] {
   return [
     f("employee_number",  "社員番号",           (r) => r.employee_number),
     f("name",             "氏名",               (r) => r.name),
-    n("payment",          "支給額",             (r) => r.payment != null ? fmtAmount(r.payment) : ""),
+    n("payment",          "賞与",               (r) => r.payment != null ? fmtAmount(r.payment) : ""),
     n("bonus_add",        "精勤手当",           (r) => fmtAmount(r.bonus_add)),
     n("inflation_amount", "インフレ手当",       (r) => r.inflation_enabled ? fmtAmount(r.inflation_amount) : "－"),
     n("paid_leave_days",  "有給日数",           (r) => r.paid_leave_days != null ? `${r.paid_leave_days}日` : "—"),
