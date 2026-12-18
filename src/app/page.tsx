@@ -3,6 +3,7 @@ import { auth, signOut } from "@/auth";
 import Link from "next/link";
 import { ROLE_LABELS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
+import { BlockBack } from "@/components/block-back";
 
 export default async function RootPage() {
   const session = await auth();
@@ -117,6 +118,7 @@ export default async function RootPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <BlockBack />
       <header className="bg-blue-700 text-white px-6 py-3 flex items-center justify-between">
         <span className="font-bold text-lg">人事評価システム</span>
         <div className="flex items-center gap-4 text-sm">

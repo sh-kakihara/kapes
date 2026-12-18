@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { BlockBack } from "@/components/block-back";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -10,6 +11,7 @@ export default async function AdminPage() {
 
   return (
     <div>
+      {session.user.role === "ADMIN" && <BlockBack />}
       <h2 className="text-xl font-bold mb-6 text-gray-800">管理者メニュー</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Link href="/admin/users" className="bg-white rounded-lg border p-6 hover:border-blue-400 transition-colors">
