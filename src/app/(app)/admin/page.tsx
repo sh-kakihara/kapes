@@ -6,7 +6,7 @@ import Link from "next/link";
 export default async function AdminPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!["ADMIN", "PRESIDENT"].includes(session.user.role)) redirect("/evaluation");
+  if (!["ADMIN", "PRESIDENT"].includes(session.user.role)) redirect("/");
 
   return (
     <div>

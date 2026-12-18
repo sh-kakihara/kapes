@@ -15,7 +15,7 @@ export default async function DirectorEvalPage({ params, searchParams }: { param
   const viewer = (isDirectorRole || isAdmin || isExecutive)
     ? null
     : await prisma.user.findUnique({ where: { id: session.user.id }, select: { can_view_evaluations: true } });
-  if (!isDirectorRole && !isAdmin && !isExecutive && !viewer?.can_view_evaluations) redirect("/evaluation");
+  if (!isDirectorRole && !isAdmin && !isExecutive && !viewer?.can_view_evaluations) redirect("/");
   const readOnly = !isDirectorRole;
 
   const { id } = await params;

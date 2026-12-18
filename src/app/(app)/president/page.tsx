@@ -14,7 +14,7 @@ export default async function PresidentPage({
 }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!["PRESIDENT", "ADMIN"].includes(session.user.role)) redirect("/evaluation");
+  if (!["PRESIDENT", "ADMIN"].includes(session.user.role)) redirect("/");
 
   const { period: periodId } = await searchParams;
   const periods = await getAllPeriods();

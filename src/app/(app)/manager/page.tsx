@@ -22,7 +22,7 @@ export default async function ManagerPage() {
     }
   }
 
-  if (!isManager && !isDeptViewer) redirect("/evaluation");
+  if (!isManager && !isDeptViewer) redirect("/");
 
   const periods = await getActivePeriods();
   if (periods.length === 0) {

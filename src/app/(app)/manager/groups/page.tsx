@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function ManagerGroupsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!["MANAGER", "ADMIN"].includes(session.user.role)) redirect("/evaluation");
+  if (!["MANAGER", "ADMIN"].includes(session.user.role)) redirect("/");
 
   const { section, groups, ungrouped } = await getMyGroups();
 

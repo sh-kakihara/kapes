@@ -6,7 +6,7 @@ import { EVALUATION_ITEMS, STATUS_LABELS } from "@/lib/constants";
 export default async function PresidentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!["PRESIDENT", "ADMIN"].includes(session.user.role)) redirect("/evaluation");
+  if (!["PRESIDENT", "ADMIN"].includes(session.user.role)) redirect("/");
 
   const { id } = await params;
   const evaluation = await prisma.evaluation.findUnique({

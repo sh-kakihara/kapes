@@ -9,7 +9,7 @@ import { isBeforeDateJST } from "@/lib/date-jst";
 export default async function LeaderEvalPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!["LEADER", "ADMIN"].includes(session.user.role)) redirect("/evaluation");
+  if (!["LEADER", "ADMIN"].includes(session.user.role)) redirect("/");
 
   const { id } = await params;
   const evaluation = await prisma.evaluation.findUnique({

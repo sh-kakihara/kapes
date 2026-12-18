@@ -8,7 +8,7 @@ import { isBeforeDateJST } from "@/lib/date-jst";
 export default async function LeaderPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!["LEADER", "ADMIN"].includes(session.user.role)) redirect("/evaluation");
+  if (!["LEADER", "ADMIN"].includes(session.user.role)) redirect("/");
 
   const periods = await getActivePeriods();
   if (periods.length === 0) {

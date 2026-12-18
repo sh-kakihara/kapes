@@ -13,7 +13,7 @@ export default async function DirectorPage() {
   const isExecutive = session.user.role === "EXECUTIVE";
   if (!isDirectorRole && !isExecutive) {
     const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { can_view_evaluations: true } });
-    if (!me?.can_view_evaluations) redirect("/evaluation");
+    if (!me?.can_view_evaluations) redirect("/");
   }
 
   const periods = await getActivePeriods();

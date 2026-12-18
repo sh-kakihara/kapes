@@ -15,7 +15,7 @@ export default async function ManagerEvalPage({ params }: { params: Promise<{ id
     const me2 = await prisma.user.findUnique({ where: { id: session.user.id }, select: { section_id: true, department_id: true } });
     if (me2 && !me2.section_id && me2.department_id) isDeptViewer = true;
   }
-  if (!isManager && !isDeptViewer) redirect("/evaluation");
+  if (!isManager && !isDeptViewer) redirect("/");
 
   const { id } = await params;
   const evaluation = await prisma.evaluation.findUnique({
