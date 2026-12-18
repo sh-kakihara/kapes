@@ -110,10 +110,10 @@ export default async function MyBonusNoticePage({
                     <tbody>
                       <tr>
                         <td style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "right" }}>
-                          {notice.payment != null ? notice.payment.toLocaleString("ja-JP") : "0"}
+                          {notice.payment != null ? notice.payment.toLocaleString("ja-JP") : "0"}円
                         </td>
                         <td style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "right" }}>
-                          {notice.bonus_add.toLocaleString("ja-JP")}
+                          {notice.bonus_add.toLocaleString("ja-JP")}円
                         </td>
                         <td style={{ border: "1px solid #999", padding: "2mm 4mm", textAlign: "right" }}>
                           {notice.inflation_enabled ? notice.inflation_amount.toLocaleString("ja-JP") : "－"}
